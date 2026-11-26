@@ -1,0 +1,1359 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>אימון עם נועה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&family=Secular+One&display=swap" rel="stylesheet">
+<style>
+/* VOICE: energetic, warm, encouraging – a women's studio class with a personal coach
+   IDEA: a workout session card – warm-up, 6 stations, cool-down – each station a mini-game
+   PICTURE: coach Noa (drawn in SVG) beside the station floor, rubber-mat texture, timer and heart-rate on the wall
+   COLOUR and TYPE: coral studio wall, deep ink, sunny yellow accent; Secular One headings, Rubik body
+   LAYOUT: top bar (plan + HUD), coach column + activity stage; stacks on phones */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff3ea,#1b1211);--ink:light-dark(#22161a,#fbeee8);--mut:light-dark(#7a5f63,#c9a9a6);
+--coral:#ff5a4e;--coral2:light-dark(#ffd9d2,#4a1f1c);--sun:#ffc93c;--card:light-dark(#ffffff,#2a1c1b);
+--line:light-dark(#f0d6cc,#4a3330);--ok:#1f9d6b;--bad:#e0384d;--mat:light-dark(#2b2225,#0f0a0a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3,.disp{font-family:"Secular One",Rubik,sans-serif;font-weight:400;line-height:1.08;text-wrap:balance;margin:0}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:44px;color:inherit}
+button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.top{background:var(--coral);color:#fff;padding:10px max(3vw,12px);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.brand{font-family:"Secular One";font-size:22px;letter-spacing:.3px}
+.plan{display:flex;gap:4px;flex:1;min-width:220px;align-items:center}
+.plan i{flex:1;height:8px;border-radius:5px;background:rgba(255,255,255,.35);position:relative}
+.plan i.done{background:#fff}.plan i.now{background:var(--sun);box-shadow:0 0 0 3px rgba(255,255,255,.4)}
+.hud{display:flex;gap:8px;flex-wrap:wrap}
+.pill{background:rgba(0,0,0,.18);border-radius:999px;padding:4px 12px;font-weight:700;white-space:nowrap;font-size:15px}
+.pill b{font-family:"Secular One";font-weight:400;font-size:18px}
+.heart{display:inline-block;width:14px;height:14px;background:#fff;transform:rotate(45deg);margin-inline-end:6px;position:relative;top:1px;animation:beat var(--beat,1s) infinite}
+.heart:before,.heart:after{content:"";position:absolute;width:14px;height:14px;border-radius:50%;background:#fff}
+.heart:before{left:-7px}.heart:after{top:-7px}
+@keyframes beat{0%,100%{transform:rotate(45deg) scale(.85)}20%{transform:rotate(45deg) scale(1.1)}}
+.wrap{max-width:1180px;margin:0 auto;padding:18px max(3vw,12px) 40px;display:grid;grid-template-columns:300px minmax(0,1fr);gap:22px;align-items:start}
+.coach{position:sticky;top:12px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.coach svg{width:100%;max-width:260px;height:auto;filter:drop-shadow(0 10px 12px rgba(80,20,20,.18))}
+.coach .bob{animation:bob 2.4s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes bob{50%{transform:translateY(-4px) rotate(-1deg)}}
+.bubble{background:var(--card);border:2px solid var(--ink);border-radius:20px;padding:12px 16px;font-weight:500;position:relative;width:100%;min-height:64px;box-shadow:4px 4px 0 var(--coral)}
+.bubble:after{content:"";position:absolute;top:-12px;right:50%;border:10px solid transparent;border-bottom-color:var(--ink);border-top:0}
+.voice{background:transparent;border:2px solid var(--line);font-size:14px;padding:6px 12px;color:var(--mut)}
+.voice.on{border-color:var(--coral);color:var(--coral);font-weight:700}
+.stage{background:var(--card);border-radius:26px;padding:clamp(16px,3vw,30px);box-shadow:0 2px 0 var(--line),0 20px 40px -24px rgba(90,20,20,.35);min-height:520px;position:relative;overflow:hidden}
+.stage:before{content:"";position:absolute;inset:auto 0 0 0;height:10px;background:repeating-linear-gradient(90deg,var(--mat) 0 22px,var(--coral) 22px 26px)}
+.kicker{color:var(--coral);font-weight:700;font-size:15px;margin-bottom:4px}
+.stage h2{font-size:clamp(28px,4vw,42px);margin-bottom:10px}
+.lead{color:var(--mut);max-width:62ch;margin:0 0 16px}
+.big{background:var(--coral);color:#fff;font-weight:800;font-size:19px;padding:12px 28px;box-shadow:0 5px 0 #b8322a;transition:transform .08s}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 #b8322a}
+.ghost{background:transparent;border:2px solid var(--line);padding:8px 18px;font-weight:600}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.qhead{display:flex;justify-content:space-between;gap:10px;align-items:center;color:var(--mut);font-weight:600;font-size:14px;margin-bottom:8px}
+.tbar{height:10px;border-radius:6px;background:var(--coral2);overflow:hidden;margin-bottom:14px}
+.tbar i{display:block;height:100%;background:var(--coral);width:100%;transform-origin:right}
+.q{font-size:clamp(19px,2.4vw,24px);font-weight:700;margin:0 0 14px;line-height:1.35}
+.scen{background:var(--coral2);border-radius:16px;padding:12px 16px;margin-bottom:12px;font-weight:500}
+.scen b{color:var(--coral)}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{background:var(--bg);border:2px solid var(--line);text-align:start;padding:12px 14px;font-weight:600;display:flex;gap:10px;align-items:center;transition:transform .1s,border-color .1s}
+.opt:hover{border-color:var(--coral);transform:translateY(-2px)}
+.opt .k{flex:none;width:30px;height:30px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:14px}
+.opt.ok{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--card))}
+.opt.no{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 14%,var(--card));animation:shake .35s}
+@keyframes shake{25%{transform:translateX(6px)}75%{transform:translateX(-6px)}}
+.why{margin-top:14px;padding:12px 16px;border-inline-start:5px solid var(--sun);background:var(--bg);border-radius:10px;font-weight:500}
+.foot{margin-top:16px;display:flex;justify-content:flex-start}
+.pop{position:absolute;font-family:"Secular One";font-size:30px;color:var(--coral);pointer-events:none;animation:up 1s forwards;z-index:5}
+@keyframes up{to{transform:translateY(-60px);opacity:0}}
+/* match */
+.match{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:10px}
+.match .col{display:flex;flex-direction:column;gap:8px}
+.tile{background:var(--bg);border:2px solid var(--line);padding:10px 12px;text-align:start;font-weight:600;font-size:15px}
+.tile.sel{border-color:var(--coral);box-shadow:0 0 0 3px var(--coral2)}
+.tile.done{border-color:var(--ok);opacity:.55;pointer-events:none}
+.tile.no{border-color:var(--bad);animation:shake .35s}
+/* reps */
+.rhythm{position:relative;height:64px;border-radius:32px;background:var(--bg);border:2px solid var(--line);margin:16px 0;overflow:hidden}
+.zone{position:absolute;top:0;bottom:0;left:40%;width:20%;background:color-mix(in srgb,var(--ok) 25%,transparent)}
+.zone i{position:absolute;inset:0 35%;background:color-mix(in srgb,var(--ok) 45%,transparent)}
+.dot{position:absolute;top:8px;width:46px;height:46px;border-radius:50%;background:var(--coral);box-shadow:0 4px 0 #b8322a}
+.barbell{display:flex;justify-content:center;margin:6px 0}
+.barbell svg{width:min(100%,360px);height:auto}
+.repcount{font-family:"Secular One";font-size:44px;text-align:center}
+/* curve */
+.fig{position:relative;height:280px;background:var(--bg);border-radius:18px;border:2px solid var(--line)}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+/* sort */
+.items{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;min-height:50px}
+.chip{background:var(--ink);color:var(--bg);padding:8px 14px;font-weight:600;border-radius:999px}
+.chip.sel{background:var(--coral);color:#fff;transform:scale(1.06)}
+.zones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.zonebox{background:var(--bg);border:2px dashed var(--line);border-radius:18px;padding:10px;text-align:start;min-height:110px;display:flex;flex-direction:column;gap:6px}
+.zonebox h3{font-size:19px}
+.zonebox .in{display:flex;flex-wrap:wrap;gap:5px}
+.zonebox .in span{font-size:13px;background:color-mix(in srgb,var(--ok) 18%,var(--card));border-radius:999px;padding:3px 9px;font-weight:600}
+.zonebox.hint{border-color:var(--coral);border-style:solid}
+.zonebox.no{border-color:var(--bad);animation:shake .35s}
+/* swipe */
+.deck{position:relative;height:260px;margin:6px auto 12px;max-width:460px}
+.scard{position:absolute;inset:0;background:var(--ink);color:var(--bg);border-radius:24px;padding:26px;display:flex;flex-direction:column;justify-content:center;gap:10px;touch-action:pan-y;user-select:none;box-shadow:0 14px 30px -12px rgba(0,0,0,.45);transition:transform .25s,opacity .25s}
+.scard .disp{font-size:clamp(22px,3vw,28px)}
+.scard small{color:var(--sun);font-weight:700}
+.swbtn{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:460px;margin:0 auto}
+.swbtn button{font-weight:800;font-size:18px;padding:10px}
+.myth{background:var(--bad);color:#fff}.fact{background:var(--ok);color:#fff}
+/* results */
+.cert{border:3px solid var(--ink);border-radius:22px;padding:22px;background:linear-gradient(160deg,var(--coral2),var(--card) 60%);position:relative;margin-bottom:16px}
+.cert .disp{font-size:clamp(30px,5vw,48px);color:var(--coral)}
+.stars{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin:12px 0}
+.st{background:var(--bg);border-radius:14px;padding:10px 12px}
+.st .bar{height:8px;border-radius:5px;background:var(--line);margin-top:6px;overflow:hidden}
+.st .bar i{display:block;height:100%;background:var(--coral)}
+.lobby-pic{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:18px 0}
+.lobby-pic div{background:var(--bg);border-radius:16px;padding:10px 12px;font-weight:600;font-size:15px;border:2px solid var(--line)}
+.lobby-pic b{display:block;font-family:"Secular One";font-weight:400;font-size:20px;color:var(--coral)}
+input[type=text]{font:inherit;font-size:16px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-height:44px;width:min(100%,260px)}
+canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:50;width:100%;height:100%}
+@media(max-width:820px){.wrap{grid-template-columns:minmax(0,1fr)}.coach{position:static;flex-direction:row;align-items:flex-start}.coach svg{width:110px;flex:none}.coach .side{flex:1;display:flex;flex-direction:column;gap:8px}.bubble:after{top:20px;right:-12px;border:10px solid transparent;border-left-color:var(--ink);border-right:0}}
+@media(max-width:560px){.opts,.zones{grid-template-columns:minmax(0,1fr)}.match{grid-template-columns:minmax(0,1fr)}.brand{font-size:18px}.stage{min-height:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* v2 additions */
+.energy{display:inline-block;width:70px;height:10px;border-radius:6px;background:rgba(0,0,0,.25);vertical-align:middle;overflow:hidden;margin-inline-start:6px}
+.energy i{display:block;height:100%;background:var(--sun);transition:width .3s}
+.energy.low i{background:#fff;animation:blink .6s infinite}
+@keyframes blink{50%{opacity:.3}}
+.shake-on{position:relative}
+.boost{background:var(--sun);color:#22161a}
+.diffs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.diff{background:var(--bg);border:2px solid var(--line);padding:12px;text-align:start;border-radius:18px}
+.diff b{display:block;font-family:"Secular One";font-weight:400;font-size:22px}
+.diff span{font-size:13px;color:var(--mut);display:block;line-height:1.4}
+.diff.sel{border-color:var(--coral);background:var(--coral2)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.hint{background:var(--bg);border:2px dashed var(--coral);color:var(--coral);font-weight:700;padding:6px 14px}
+.opt.gone{opacity:.25;pointer-events:none;text-decoration:line-through}
+.badges{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.badge{display:flex;gap:8px;align-items:center;background:var(--bg);border:2px solid var(--line);border-radius:999px;padding:5px 12px 5px 6px;font-weight:600;font-size:14px}
+.badge svg{width:26px;height:26px;flex:none}
+.badge.off{opacity:.35;filter:grayscale(1)}
+.lb{width:100%;border-collapse:collapse;font-size:15px}
+.lb td{padding:6px 8px;border-bottom:1px solid var(--line)}
+.lb td:last-child{text-align:left;font-weight:700}
+.toast{position:fixed;top:70px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-weight:700;z-index:60;animation:toast 2.6s forwards;white-space:nowrap}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,-10px)}10%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+.overlay{position:absolute;inset:0;background:color-mix(in srgb,var(--card) 92%,transparent);display:grid;place-items:center;z-index:8;text-align:center;padding:20px}
+.overlay .disp{font-size:clamp(32px,5vw,52px);color:var(--coral)}
+/* plan builder */
+.client{display:flex;gap:14px;align-items:center;background:var(--coral2);border-radius:20px;padding:14px 16px;margin-bottom:14px}
+.client .av{width:58px;height:58px;border-radius:50%;background:var(--coral);color:#fff;display:grid;place-items:center;font-family:"Secular One";font-size:26px;flex:none}
+.slot{margin-bottom:12px}
+.slot h3{font-size:18px;margin-bottom:6px}
+.slot .opts{grid-template-columns:repeat(3,minmax(0,1fr))}
+.slot .opt{font-size:14px;padding:10px}
+.slot .opt.pick{border-color:var(--coral);background:var(--coral2)}
+/* shift map */
+.map{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto auto;gap:8px;margin:10px 0}
+.room{position:relative;background:var(--bg);border:2px solid var(--line);border-radius:16px;min-height:118px;padding:8px 10px}
+.room h3{font-size:16px;color:var(--mut)}
+.room.rec{grid-column:1/-1;min-height:84px}
+.inc{position:absolute;inset-inline-start:10px;bottom:8px;max-width:calc(100% - 20px);background:var(--bad);color:#fff;font-weight:700;font-size:13px;padding:6px 10px;border-radius:12px;text-align:start;animation:pulse 1s infinite;min-height:36px}
+@keyframes pulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--bad) 30%,transparent)}}
+.inc i{display:block;height:4px;background:#fff;border-radius:2px;margin-top:4px;transform-origin:right}
+.decide{background:var(--card);border:3px solid var(--ink);border-radius:18px;padding:14px;margin-top:8px}
+.decide .opts{grid-template-columns:minmax(0,1fr)}
+.clock{font-family:"Secular One";font-size:26px}
+@media(max-width:560px){.diffs{grid-template-columns:minmax(0,1fr)}.slot .opts{grid-template-columns:minmax(0,1fr)}}
+/* v3 */
+.stmap{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.stc{position:relative;background:var(--bg);border:2px solid var(--line);border-radius:18px;padding:12px 12px 10px;text-align:start;display:flex;flex-direction:column;gap:3px;transition:transform .12s,border-color .12s}
+.stc:hover{transform:translateY(-3px);border-color:var(--coral)}
+.stc .num{position:absolute;inset-inline-end:10px;top:8px;font-family:"Secular One";font-size:22px;color:var(--coral)}
+.stc b{font-size:16px;line-height:1.25;padding-inline-end:26px}
+.stc small{color:var(--mut);font-size:13px}
+.stc .bar{height:6px;border-radius:4px;background:var(--line);overflow:hidden;display:block;margin-top:4px}
+.stc .bar i{display:block;height:100%;background:var(--ok)}
+.ladder{display:flex;flex-direction:column-reverse;gap:6px;margin:6px 0 14px;max-width:460px}
+.rung{display:flex;gap:10px;align-items:center;border:2px dashed var(--line);border-radius:14px;padding:8px 12px;min-height:44px}
+.rung span{font-family:"Secular One";color:var(--mut)}
+.rung.on{border-style:solid;border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--card))}
+.skel{display:flex;justify-content:center;background:var(--bg);border-radius:18px;padding:8px}
+.skel svg{width:min(100%,330px);height:auto;max-height:62vh}
+.hot{fill:transparent;cursor:pointer}
+.hot:hover{fill:color-mix(in srgb,var(--coral) 25%,transparent)}
+.bgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+.bh{font-size:19px;margin:12px 0 8px}
+.lib{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;max-height:360px;overflow:auto;padding:2px}
+.exc{background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:8px 10px;text-align:start;display:flex;flex-direction:column;gap:2px;min-height:60px}
+.exc b{font-size:14px}.exc span{font-size:12px;color:var(--mut);line-height:1.3}
+.exc.on{border-color:var(--coral);background:var(--coral2)}
+.seq{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:6px}
+.seq li{display:flex;align-items:center;gap:4px;background:var(--bg);border-radius:10px;padding:4px 8px}
+.seq li span{flex:1;font-weight:600;font-size:14px}
+.mini{min-height:36px;min-width:36px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:13px;padding:0}
+.cov{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px}
+.cov span{font-size:12px;border-radius:999px;padding:3px 9px;background:var(--bg);color:var(--mut);border:1px solid var(--line)}
+.cov span.on{background:var(--ok);color:#fff;border-color:var(--ok)}
+.pgrp{margin-bottom:10px}.pgrp b{display:block;margin-bottom:4px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{background:var(--bg);border:2px solid var(--line);padding:6px 12px;font-size:14px;font-weight:600;border-radius:12px}
+.seg button.on{border-color:var(--coral);background:var(--coral);color:#fff}
+.report{display:grid;grid-template-columns:170px minmax(0,1fr);gap:18px;align-items:start;margin:8px 0 14px}
+.ring{text-align:center}.ring svg{width:150px;height:150px}.ring b{display:block;font-family:"Secular One";font-weight:400;font-size:20px}
+.crit{display:flex;flex-direction:column;gap:10px}
+.cr .bar{height:8px;border-radius:5px;background:var(--line);overflow:hidden;margin:4px 0}.cr .bar i{display:block;height:100%}
+.cr small{color:var(--mut);font-size:13.5px;line-height:1.4;display:block}
+.card-plan{background:var(--ink);color:var(--bg);border-radius:18px;padding:14px 18px}
+.card-plan ol{margin:8px 0;padding-inline-start:20px}
+@media(max-width:700px){.bgrid,.report{grid-template-columns:minmax(0,1fr)}.ring{display:flex;align-items:center;gap:12px}.ring svg{width:100px;height:100px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">הסטודיו של נועה</div>
+  <div class="plan" id="plan" aria-label="התקדמות באימון"></div>
+  <div class="hud">
+    <span class="pill" id="comboPill">רצף <b id="combo">×1</b></span>
+    <span class="pill">נקודות <b id="score">0</b></span>
+    <span class="pill" id="enbox">אנרגיה<span class="energy"><i id="en" style="width:100%"></i></span></span>
+    <span class="pill"><span class="heart" id="heart"></span><b id="bpm">78</b></span>
+  </div>
+</header>
+<div class="wrap">
+  <aside class="coach">
+    <svg viewBox="0 0 220 300" aria-label="המאמנת נועה">
+      <g class="bob">
+        <ellipse cx="110" cy="292" rx="70" ry="7" fill="rgba(0,0,0,.15)"/>
+        <!-- ponytail -->
+        <path d="M150 62 C190 70 196 120 176 150 C182 118 170 92 146 86Z" fill="#3a2220"/>
+        <!-- legs -->
+        <rect x="80" y="210" width="24" height="76" rx="11" fill="#22161a"/>
+        <rect x="116" y="210" width="24" height="76" rx="11" fill="#22161a"/>
+        <rect x="74" y="276" width="34" height="14" rx="7" fill="#fff"/><rect x="112" y="276" width="34" height="14" rx="7" fill="#fff"/>
+        <path d="M74 283h34M112 283h34" stroke="#ff5a4e" stroke-width="3"/>
+        <!-- body -->
+        <path d="M74 126 Q110 112 146 126 L150 214 Q110 224 70 214Z" fill="#ff5a4e"/>
+        <path d="M86 128 Q110 150 134 128" fill="none" stroke="#b8322a" stroke-width="4"/>
+        <path d="M70 196 Q110 206 150 196 L150 214 Q110 224 70 214Z" fill="#22161a"/>
+        <!-- arms -->
+        <path id="armR" d="M146 132 Q178 150 176 118" stroke="#c98a6e" stroke-width="17" fill="none" stroke-linecap="round"/>
+        <path d="M74 132 Q48 160 58 190" stroke="#c98a6e" stroke-width="17" fill="none" stroke-linecap="round"/>
+        <circle cx="176" cy="112" r="10" fill="#c98a6e"/>
+        <!-- whistle -->
+        <path d="M100 128 Q106 160 112 166" stroke="#22161a" stroke-width="2" fill="none"/>
+        <rect x="106" y="162" width="16" height="10" rx="4" fill="#ffc93c"/>
+        <!-- head -->
+        <rect x="100" y="98" width="20" height="22" rx="8" fill="#b97a60"/>
+        <circle cx="110" cy="72" r="34" fill="#c98a6e"/>
+        <path d="M76 70 C76 34 146 30 145 70 C136 52 100 48 76 70Z" fill="#3a2220"/>
+        <rect x="76" y="54" width="70" height="9" rx="4.5" fill="#ffc93c" transform="rotate(-6 111 58)"/>
+        <circle cx="97" cy="76" r="4" fill="#22161a"/><circle cx="123" cy="76" r="4" fill="#22161a"/>
+        <circle cx="90" cy="88" r="5" fill="#ff8a7a" opacity=".55"/><circle cx="130" cy="88" r="5" fill="#ff8a7a" opacity=".55"/>
+        <path id="mouth" d="M98 90 Q110 102 122 90" stroke="#22161a" stroke-width="3.5" fill="#fff" stroke-linejoin="round"/>
+      </g>
+    </svg>
+    <div class="side">
+      <div class="bubble" id="bubble" aria-live="polite">היי! אני נועה, המאמנת שלך להיום.</div>
+      <button class="voice" id="voiceBtn" type="button">קול המאמנת: כבוי</button>
+    </div>
+  </aside>
+  <main class="stage" id="stage"></main>
+</div>
+<canvas id="fx"></canvas>
+<script>
+/* question bank: B(topic, level, question, [correct, wrong...], why, scenario?) – correct is always first in source, shuffled on display */
+const BANK = [];
+const B = (t, lv, q, o, why, s) => BANK.push({ t, lv, q, o, why, s });
+
+/* ---- FITT, definitions, WHO (warm) ---- */
+B('warm',1,'באיזו אות ב-FITT מודדים "כמה קשה"?',['I – Intensity','F – Frequency','T – Time','T – Type'],'עצימות (Intensity) – כמה קשה המאמץ ביחס למקסימום: % מדופק מרבי, % מ-1RM או RIR.');
+B('warm',1,'מה מודדת התדירות (Frequency) ב-FITT?',['כמה פעמים בשבוע מתאמנים','כמה קשה האימון','כמה זמן נמשך האימון','איזו פעילות מבצעים'],'תדירות – מספר האימונים בשבוע. באימון התנגדות: כמה פעמים כל קבוצת שרירים מאומנת בשבוע.');
+B('warm',1,'ריצה, שחייה או הרמת משקולות – לאיזה משתנה ב-FITT הן שייכות?',['Type – סוג','Time – משך','Intensity – עצימות','Frequency – תדירות'],'סוג (Type) – איזו פעילות מבצעים.');
+B('warm',1,'מתאמנת מדברת בנוחות לגמרי באמצע ההליכה. מה העצימות לפי מבחן הדיבור?',['קלה','בינונית','קשה','מרבית'],'מדברים בנוחות – קלה. כמה מילים בכל פעם – בינונית. לא מצליחים לדבר – קשה.');
+B('warm',1,'מתאמנת לא מצליחה לדבר בכלל בזמן הפעילות. מה העצימות?',['קשה','קלה','בינונית','אי אפשר לדעת'],'לפי מבחן הדיבור: לא מצליחים לדבר – עצימות קשה.');
+B('warm',1,'מהי פעילות גופנית?',['תנועה של שרירי השלד הכרוכה בהוצאת אנרגיה','כל אימון מתוכנן בחדר כושר','רק פעילות אירובית מעל 10 דקות','יכולת לתפקד תחת עומס'],'פעילות גופנית = כל תנועה של שרירי השלד שכרוכה בהוצאת אנרגיה.');
+B('warm',1,'מהו כושר גופני?',['יכולת המערכות הפיזיולוגיות לתפקד תחת עומס','כל תנועה שמוציאה אנרגיה','מספר האימונים בשבוע','המשקל המרבי שאפשר להרים'],'כושר גופני – יכולת המערכות הפיזיולוגיות לתפקד תחת עומס.');
+B('warm',2,'אימון גופני הוא פעילות...',['מובנית, מתוכננת, מדורגת ושיטתית','מקרית ולא מתוכננת','תחרותית בלבד','ללא עומס'],'אימון גופני: מובנה, מתוכנן, מדורג ושיטתי, חוזר על עצמו – כדי לפתח, לשמור או למנוע דעיכה ביכולת.');
+B('warm',2,'אצל אדם שאינו ספורטאי, כושר גופני הוא בעיקר...',['היכולת לבצע מטלות יומיומיות ביעילות וללא עייפות יתר','היכולת לזכות בתחרויות','היכולת להרים 100 ק"ג','היכולת לרוץ מרתון'],'אצל לא-ספורטאי: מטלות יומיומיות ביעילות. אצל ספורטאי: המרכיבים הדרושים להישגים בענף.');
+B('warm',1,'כמה דקות בשבוע של פעילות אירובית בעצימות בינונית ממליץ WHO למבוגרים?',['150–300','30–60','400–500','רק 20'],'WHO 2020: 150–300 דקות בעצימות בינונית, או 75–150 דקות בעצימות גבוהה.');
+B('warm',2,'ובעצימות גבוהה – כמה דקות בשבוע ממליץ WHO?',['75–150','150–300','20–40','300–450'],'בעצימות גבוהה: 75–150 דקות בשבוע.');
+B('warm',1,'כמה אימוני כוח בשבוע לפחות לפי WHO?',['פעמיים','פעם אחת','4 פעמים','כל יום'],'לפחות פעמיים בשבוע לכל קבוצות השרירים הגדולות.');
+B('warm',2,'מה עוד ממליץ WHO מלבד אירובי וכוח?',['להפחית ישיבה ולהחליף אותה בכל פעילות, אפילו קלה','לישון פחות','להימנע מהליכה','להתאמן רק בסופי שבוע'],'הפחתת זמן ישיבה – כל פעילות עדיפה על ישיבה.');
+B('warm',2,'אחוז מהדופק המרבי, אחוז מ-1RM ו-RIR הם דרכים למדוד...',['עצימות','תדירות','משך','סוג'],'כולם מדדי עצימות.');
+B('warm',3,'מה מבטא RPE?',['דרגת מאמץ נתפסת בסולם','מספר חזרות עד הכשל','אחוז מהדופק המרבי','מספר הסטים'],'RPE – Rating of Perceived Exertion, סולם דרגת מאמץ. RIR – כמה חזרות נשארו עד הכשל.');
+B('warm',3,'"עומס הוא חבר, לא אויב" – מה המשמעות לאימון?',['בלי עומס מתאים אין הסתגלות ושיפור','צריך להימנע מעומס','עומס מתאים רק לספורטאים','עומס גורם תמיד לפציעה'],'הגוף משתפר רק כשמעמיסים עליו – זה הבסיס לעקרונות האימון.');
+
+/* ---- fitness components (comp) ---- */
+B('comp',1,'איזה מהבאים הוא מרכיב כושר ראשי?',['מהירות','זריזות','כוח מתפרץ','סבולת כוח'],'ראשיים: סבולת, כוח, מהירות, קואורדינציה וגמישות.');
+B('comp',2,'איזה מהבאים הוא מרכיב כושר משני?',['כוח מתפרץ','גמישות','מהירות','קואורדינציה'],'משניים (שילוב של ראשיים): סבולת כוח, כוח מתפרץ וזריזות.');
+B('comp',1,'סבולת לב-ריאה רלוונטית בעיקר לפעילות של...',['מעל 10 דקות','פחות מדקה','10 שניות','3 דקות'],'קליטה, הובלה וניצול חמצן להפקת אנרגיה בפעילות ממושכת של מעל 10 דקות.');
+B('comp',2,'מה שלושת השלבים בסבולת לב-ריאה?',['ריאות קולטות, לב וכלי דם מובילים, שרירים מנצלים חמצן','שרירים קולטים, ריאות מובילות, לב מנצל','רק הלב עובד','רק הריאות עובדות'],'הריאות קולטות חמצן, הלב וכלי הדם מעבירים, השרירים מנצלים.');
+B('comp',1,'חתירה ממושכת היא דוגמה ל...',['סבולת כוח','כוח מרבי','זמן תגובה','גמישות'],'סבולת כוח: הפקת כוח כנגד התנגדות לאורך זמן.');
+B('comp',1,'זינוק או קפיצה הם דוגמה ל...',['כוח מתפרץ','סבולת כוח','גמישות','סבולת לב-ריאה'],'כוח מתפרץ: כוח מרבי בזמן הקצר ביותר.');
+B('comp',2,'מה ההבדל בין גמישות לתנועתיות?',['גמישות – מתיחה פסיבית של שריר; תנועתיות – תנועה אקטיבית ומבוקרת של מפרק','הפוך','אין הבדל','תנועתיות היא רק בכתפיים'],'גמישות פסיבית, תנועתיות אקטיבית ומבוקרת במלוא הטווח.');
+B('comp',2,'מה מבדיל כוח יחסי מכוח מוחלט?',['כוח יחסי מחושב ביחס למשקל הגוף','כוח יחסי נמדד רק בנשים','כוח מוחלט תלוי בגיל','אין הבדל'],'כוח יחסי = משקל מורם ÷ משקל גוף.');
+B('comp',1,'שינוי כיוון מהיר תוך שמירה על מהירות ושיווי משקל נקרא...',['זריזות','קואורדינציה','מהירות','גמישות'],'זריזות – מרכיב משני.');
+B('comp',2,'הנעת חלקי גוף שונים לתנועה אחת חלקה, מבוקרת ונשלטת נקראת...',['קואורדינציה','זריזות','זמן תגובה','סבולת כוח'],'קואורדינציה.');
+B('comp',2,'שמירה על יציבות הגוף בעמידה או בתנועה נקראת...',['שיווי משקל','זריזות','כוח יחסי','מהירות'],'שיווי משקל – סטטי או דינמי.');
+B('comp',3,'מהי סרקופניה?',['ירידה הדרגתית במסת השריר, בכוח ובתפקוד עם הגיל','דלקת מפרקים','ירידה במסת העצם בלבד','עלייה בשומן הבטני'],'אימון התנגדות בונה שריר ועצם ושומר על רזרבה תפקודית.');
+B('comp',3,'מה הקשר בין ירידה במסת העצם לבין שברים?',['ירידה במסת העצם מעלה סיכון לשברים, למשל בירך','אין קשר','היא מפחיתה שברים','היא משפיעה רק על שיניים'],'ירידה במסת העצם מעלה סיכון לשברים – ואימון התנגדות בונה עצם.');
+B('comp',3,'מה המשמעות של "אימון = רזרבה תפקודית גבוהה"?',['שומרים על יכולת גבוהה מעל הנדרש לתפקוד לאורך החיים','מתאמנים רק לפני תחרות','שומרים אנרגיה בצד','מפסיקים להתאמן בגיל מבוגר'],'אימון לאורך החיים מאט את הירידה בשריר ובעצם ושומר על עצמאות.');
+
+/* ---- loads (load) ---- */
+B('load',1,'מהו 1RM?',['המשקל הכבד ביותר שאפשר להרים פעם אחת','מספר החזרות המרבי','הדופק המרבי','מספר האימונים בשבוע'],'RM = Repetition Maximum. ‏1RM – משקל לחזרה מרבית אחת.');
+B('load',1,'ככל שהאחוז מה-1RM גבוה יותר...',['אפשר לבצע פחות חזרות','אפשר לבצע יותר חזרות','מספר החזרות לא משתנה','צריך יותר מנוחה בין אימונים בלבד'],'100% – 1 חזרה, 80% – 7–8, 70% – 11–12.');
+B('load',2,'סיימת סט ונשארו לך עוד 2 חזרות "בטנק". מה ה-RIR?',['2','0','8','10'],'RIR = Reps In Reserve.');
+B('load',2,'איזה מהבאים שייך לעצימות ולא לנפח?',['RIR','מספר סטים','מרחק','משך'],'עצימות: משקל, RIR, דופק, RPE. נפח: סטים, חזרות, מרחק, משך.');
+B('load',2,'איזו דרך מעלה את נפח האימון (ולא את עצימותו)?',['הוספת סט','הגדלת המשקל','הקטנת RIR','העלאת הדופק'],'נפח = סטים, חזרות, מרחק, משך.');
+B('load',3,'מתאמנת עושה 3 סטים של 10 חזרות עם RIR 0. מה המשמעות?',['כל סט מגיע עד הכשל','נשארו 10 חזרות בכל סט','זה אימון קל מאוד','זה מבחן 1RM'],'RIR 0 = אין חזרות ברזרבה – כשל.');
+
+/* ---- principles (sport) ---- */
+const P5 = ['ספציפיות','הדרגתיות','עומס יסף','הפיכות','גיוון'];
+const SP = (lv, s, ans, why) => B('sport', lv, 'איזה עיקרון אימון רלוונטי כאן?', [ans, ...P5.filter(p => p !== ans)].slice(0, 4), why, s);
+SP(1,'<b>שירן</b>, שחקנית כדורעף, מתאמנת בעיקר בשחייה ולא מבינה למה הקפיצה לא משתפרת.','ספציפיות','ככל שהאימון דומה יותר למיומנות הנדרשת – הוא יעיל יותר.');
+SP(1,'<b>רוני</b> מרימה בדיוק אותו משקל, אותן חזרות, כבר שלושה חודשים – ולא משתפרת.','עומס יסף','צריך עומס גבוה מזה שהגוף מורגל אליו – כמו העגל של מילון שגדל.');
+SP(1,'<b>ליה</b> מתחילה, ורוצה לעבור מ-20 ק"ג ל-60 ק"ג בסקוואט כבר בשבוע הבא.','הדרגתיות','מעלים עומסים בהדרגה כדי לאפשר התאוששות והסתגלות ולמנוע פציעה.');
+SP(1,'אחרי חודשיים בחופשה, <b>מאיה</b> מגלה שהכוח שלה ירד.','הפיכות','Use it or lose it – הגוף מסתגל לחוסר גירוי.');
+SP(1,'<b>אור</b> משתעממת, אז היא מחליפה בין מוט, משקולות יד ופולי.','גיוון','גיוון תכנים, שיטות ועומסים מונע שעמום ומפזר עומס.');
+SP(2,'<b>טל</b>, ג׳ודוקא, מוסיפה לאימון תרגילי אחיזה ומשיכה.','ספציפיות','האימון מחקה את דרישות הענף – ג׳ודו: אחיזות ומשיכות.');
+SP(2,'<b>נעמה</b> מוסיפה כל שבוע חזרה אחת ללחיצת החזה.','עומס יסף','הוספת חזרות או סטים מדי שבוע – יישום של עומס יסף (נפח).');
+SP(2,'<b>יעל</b> עושה באימון אחד 100 ק"ג × 6 ובאימון הבא 80 ק"ג × 12.','גיוון','גיוון עומסים בין אימונים.');
+SP(3,'<b>קרן</b> חזרה אחרי שנה הפסקה, ולהפתעתה חזרה לכושר מהר יותר מחברה שמתחילה מאפס.','הפיכות','הפיכות – אבל שריר שהתאמן בעבר חוזר מהר יותר ("זיכרון שרירי", Gundersen 2016).');
+SP(3,'<b>דקלה</b> מגדילה את המשקל ב-2.5 ק"ג רק אחרי שהיא מצליחה בכל החזרות שבתוכנית.','הדרגתיות','עלייה מתונה ועקבית – הדרגתיות.');
+B('sport',2,'מה פירוש S.A.I.D?',['Specific Adaptation to Imposed Demands','Strength And Intensity Development','Speed, Agility, Intensity, Duration','Safe Activity In the Day'],'הסתגלות ספציפית לדרישה. שני מרכיבים: עומס יסף וספציפיות.');
+B('sport',2,'מהם שלושת סוגי ההסתגלות?',['מכנית-מבנית, מטבולית, עצבית-תנועתית','אירובית, אנאירובית, מעורבת','קצרה, בינונית, ארוכה','פסיכולוגית, חברתית, גופנית'],'מכנית ומבנית, מטבולית, ועצבית-תנועתית.');
+B('sport',1,'מה מסמלת האות T ב-S.P.O.R.T?',['Tedium – גיוון','Time – משך','Type – סוג','Training – אימון'],'S ספציפיות, P הדרגתיות, O עומס יסף, R הפיכות, T גיוון.');
+B('sport',2,'לפי האגדה, מה הרים מילון מקרוטון כל יום?',['עגל שגדל','סלע קבוע','בול עץ','את חבריו'],'העגל גדל – העומס עלה – והכוח שלו עלה. עומס יסף.');
+B('sport',2,'מהי תופעת התמורה הפוחתת?',['ככל שרמת הכושר נמוכה יותר, השיפור מהיר וגדול יותר','ככל שמתאמנים יותר, משתפרים יותר בלי גבול','שיפור קבוע לאורך כל החיים','אין קשר בין רמה לשיפור'],'מתחילה משתפרת מהר; ספורטאית עילית נאבקת על אחוזים בודדים.');
+B('sport',3,'אחרי אימון, היכולת קודם...',['יורדת זמנית בגלל עייפות, ואז עולה מעל הרמה הקודמת','עולה מיד','נשארת זהה','יורדת לצמיתות'],'SRA: גירוי, התאוששות, הסתגלות – פיצוי יסף.');
+B('sport',3,'מתאמנת מתאמנת כל יום בעצימות גבוהה בלי מנוחה. מה צפוי?',['ירידה ביכולת בגלל הצטברות עייפות','שיפור מהיר','אין שינוי','שיפור רק בגמישות'],'גירוי לפני התאוששות – עייפות מצטברת.');
+B('sport',3,'מה קורה כשהאימון הבא מגיע מאוחר מדי?',['השיפור נעלם והיכולת חוזרת לבסיס','השיפור גדל','נגרמת פציעה','היכולת עולה לצמיתות'],'מעבר לשיא פיצוי היסף – הדעיכה חוזרת לבסיס.');
+B('sport',3,'כדי לסווג רמת מתאמנת לפי טבלאות כוח, משתמשים ב...',['משקל מוחלט או יחס למשקל הגוף בלחיצת חזה, סקוואט ודדליפט','מספר האימונים בחודש','גובה בלבד','דופק במנוחה'],'טבלאות כוח לפי משקל מוחלט או יחס למשקל גוף.');
+
+/* ---- gym (gym) ---- */
+B('gym',1,'כמה שוקל מוט אולימפי?',['20 ק"ג','10 ק"ג','15 ק"ג','25 ק"ג'],'מוט אולימפי – 20 ק"ג.');
+B('gym',1,'איזה מתחם הוא היקר והעמוס ביותר?',['המתחם האירובי','משקולות חופשיות','בטן ומתיחות','מכונות התנגדות'],'הקרדיו – הציוד היקר ביותר והמתחם העמוס ביותר.');
+B('gym',1,'איזה מתחם הוא הזול ביותר בציוד?',['משקולות חופשיות','אירובי','מכונות','בטן ומתיחות'],'משקולות חופשיות – הציוד הזול ביותר.');
+B('gym',1,'בספסל בשיפוע שלילי (Decline), היכן הראש?',['מתחת לאגן','מעל האגן','בגובה האגן','אין שיפוע'],'חיובי – ראש מעל האגן; שלילי – ראש מתחת לאגן.');
+B('gym',2,'מכונת סמית׳ היא...',['מכונה רב-ייעודית','מכונה ייעודית','מכשיר אירובי','ספסל'],'רב-ייעודיות: סמית׳, קרוס אובר, מולטי-סטיישן.');
+B('gym',2,'מה מאפיין מכונה מסוג Selectorized?',['בוחרים משקל בעזרת פין (בורר)','מעמיסים עליה צלחות','מאפשרת שני תרגילים','עובדת בלי משקל'],'בורר – Selector pin.');
+B('gym',2,'מה מאפיין מכונה מסוג Plate Loaded?',['מעמיסים עליה צלחות','בוחרים משקל עם פין','היא אירובית','היא רב-ייעודית'],'העמסת צלחות.');
+B('gym',2,'מכונה דואלית (Dual) היא...',['מכונה ייעודית שמאפשרת שני תרגילים','מכונה לשני מתאמנים יחד','מכשיר אירובי כפול','ספסל כפול'],'ייעודיות: בורר, העמסת צלחות, דואליות.');
+B('gym',2,'למה מתחם הבטן והמתיחות צריך להיות רחוק מהמשקולות החופשיות?',['בטיחות – משקולות עלולות ליפול או להתגלגל על השוכבות','כי הוא רועש','בגלל המיזוג','אין סיבה'],'מזרנים ושוכבות – רחוק מאזור המשקולות.');
+B('gym',2,'מה יתרון של מכונות על פני משקולות חופשיות?',['בטוחות ולא דורשות משגיח','זולות יותר','בלאי נמוך','נוחות לאחסון'],'מכונות: בטיחות, החלפת משקל קלה, בידוד שרירים.');
+B('gym',2,'מה יתרון של משקולות חופשיות?',['מגוון תרגילים רחב ודורשות יותר ייצוב','בטוחות בלי משגיח','בידוד מושלם של שריר','התנגדות משתנה מובנית'],'וגם: זולות, בלאי נמוך, נוחות לאחסון, טווח תנועה חופשי.');
+B('gym',3,'מה עושות מכונות "בעלות התנגדות משתנה"?',['משנות התנגדות לאורך התנועה בעזרת גלגלות ומנופים','מוסיפות משקל לבד','עובדות רק באירובי','מבטלות את הצורך באימון'],'ההתנגדות מותאמת לכוח השריר בכל זווית; חסרונות: מחיר ובלאי גבוהים.');
+B('gym',3,'מהו מוט Hex/Trap?',['מוט משושה שעומדים בתוכו','מוט מעוקל (EZ)','מוט בטיחות מרופד','מוט מקושת'],'EZ מעוקל, Safety מרופד, Cambered מקושת.');
+B('gym',3,'מה שיעור הנטישה השנתי בשוק חדרי הכושר בעולם?',['כ-35%–40%','כ-5%','כ-80%','כ-15%'],'בישראל: Low Cost 45–50%, בוטיק/פרימיום 20–28%.');
+B('gym',3,'מה שיעור הנטישה ברשתות ה-Low Cost בישראל?',['45%–50%','20%–28%','5%–10%','80%–90%'],'בוטיק ופרימיום: 20–28%.');
+B('gym',3,'מה "הפרדוקס של חדר הכושר"?',['האתגר הוא למכור הרגלים, לא מנויים','האתגר הוא למכור מנויים','צריך להוריד מחירים','צריך עוד מכונות'],'מתאמנות עוזבות בגלל חוסר התקדמות ומוטיבציה, עלות מול ערך, וזמן ומיקום.');
+B('gym',2,'פעם חדרי הכושר כללו בעיקר...',['מתקני גלדיאטור עם זוויות לא טובות','מסכים אישיים','מכונות התנגדות משתנה','מתחמי ספא'],'היום: מועדון כושר ובריאות – אולם מרכזי, מתחמי משנה, מיזוג, מלתחות.');
+
+/* ---- law (law) ---- */
+B('law',1,'באיזו שנה נחקק חוק הספורט?',['1988','1994','2005','2015'],'חוק הספורט – 1988; חוק מכוני הכושר – 1994.');
+B('law',1,'באיזו שנה נחקק חוק מכוני הכושר?',['1994','1988','2005','2013'],'1994.');
+B('law',1,'מה הגיל המינימלי לאימון בחדר כושר (בלי טיפול שיקומי)?',['6','12','14','16'],'מאז 2005 – מגיל 6. קודם – 14.');
+B('law',1,'מה נדרש מבחינה רפואית מאז 2015?',['טופס הצהרת בריאות','תעודה רפואית','בדיקת מאמץ','כלום'],'בעבר: תעודה רפואית למתאמן קבוע והצהרה למתאמן אקראי.');
+B('law',1,'האם יש גיל מקסימלי לאימון בחדר כושר?',['לא – בכפוף להצהרה או אישור','כן, 70','כן, 75','כן, 65'],'כל מי שמעל 6 רשאי להתאמן.');
+B('law',1,'האם יש חובת ריענון לתעודת מדריך?',['אין חובה, אבל מומלץ להשתלם','כן, כל שנה','כן, כל 5 שנים','רק אחרי גיל 60'],'התעודה תקפה; מנהל הספורט ממליץ להשתלם.');
+B('law',2,'מי רשאי ללמד קטין ולפקח עליו במכון כושר?',['רק מדריך לאימון קטינים','כל מדריך מוסמך','ההורה','מנהל המכון'],'והמדריך שומר על קשר עין לאורך כל האימון.');
+B('law',2,'מה נדרש מקטין לפני אימון במכון כושר?',['הסכמת נציגו (הורה)','תעודה רפואית','ליווי צמוד של ההורה','מבחן כושר'],'הסכמה לאימון אחד או לסוגי אימונים.');
+B('law',2,'כל כמה זמן נבדקים המכשירים בחדר שמתאמנים בו קטינים?',['כל 6 חודשים','כל חודש','כל שנה','רק כשמשהו נשבר'],'בדיקה תקופתית כל 6 חודשים.');
+B('law',2,'מי מנפיק תעודת הסמכה לפי חוק הספורט?',['בית ספר בישראל שהשר הכיר בו, או בית ספר מחוץ לישראל','כל חדר כושר','עמותת המתאמנים','משרד הבריאות בלבד'],'השר רשאי לקבוע שבענף מסוים לא יעסוק אדם בלי תעודה.');
+B('law',3,'לפי תיקון 2024, מתי אין חובת נוכחות מדריך?',['פחות מ-100 מתאמנים בו-זמנית, או כשלא מתאמנים קטינים','פחות מ-1,000 מתאמנים','בלילה','תמיד יש חובה'],'כך מנוסח בחומר הקורס.');
+B('law',3,'חדר כושר במקום עבודה פטור מנוכחות מדריך כאשר...',['משמש רק עובדים ומספרם במתחם עד 1,000','משמש עובדים ומשפחותיהם','יש בו מצלמות','יש בו פחות מ-10 מכשירים'],'תקנות 2013.');
+B('law',3,'חדר כושר בבית מלון פטור מנוכחות מדריך כאשר משמש...',['אורחים שאינם מנויים ואינם קטינים','מנויים מהעיר','קטינים עם הורים','כל אדם'],'תקנות 2013.');
+B('law',3,'חדר כושר בבניין מגורים פטור כאשר...',['משמש רק את הדיירים ואינו פתוח לציבור','פתוח לכל השכונה','יש בו מעלית','יש בו פחות מ-5 מכשירים'],'תקנות 2013.');
+B('law',3,'למה הורד הגיל המינימלי מ-14 ל-6?',['מחקרים: אימון כוח מותאם לא מגדיל פציעות ואף מגן מפניהן','כדי למכור יותר מנויים','בגלל לחץ הורים','בגלל מחסור במדריכים'],'החל מ-2005.');
+B('law',3,'מתי מותר לילד מתחת לגיל 6 להתאמן?',['בטיפול שיקומי בליווי הפיזיותרפיסט המטפל','עם הורה','בחופש הגדול','אף פעם'],'החריג היחיד.');
+
+/* ---- myths ---- */
+const MYTHS = [
+  ['אימון משקולות יגרום לי להתנפח',0,'נשים וגברים מעלים מסת שריר באופן יחסי דומה; חיטוב = אחוז שומן נמוך + מסת שריר.'],
+  ['כפיפות בטן שורפות את השומן מהבטן',0,'אין הורדת שומן ממוקדת.'],
+  ['ירידה במשקל נובעת בעיקר מגירעון קלורי',1,'פעילות גופנית לבדה לא מרזה משמעותית – התזונה גורם מרכזי.'],
+  ['חובה למתוח לפני כל אימון כדי למנוע פציעות',0,'לא נמצא קשר עקבי בין מתיחות להפחתת פציעות או כאבי שרירים מאוחרים.'],
+  ['אימון כוח משפר טווח תנועה בדומה למתיחות',1,'אימון התנגדות לא נבדל ממתיחות בהשפעה על טווח התנועה.'],
+  ['אימון כוח פוגע בגמישות',0,'להפך – הוא משפר טווח תנועה בדומה למתיחות.'],
+  ['אימון מתון שורף יותר שומן בסך הכול',0,'נמוכה: 96 קק"ל משומן מתוך 240. גבוהה: 108 מתוך 450.'],
+  ['בעצימות נמוכה אחוז השומן כדלק גבוה יותר',1,'נכון באחוזים – אבל בעצימות גבוהה נשרף יותר שומן במספרים מוחלטים.'],
+  ['אימון התנגדות מותאם לא פוגע בגדילת ילדים',1,'שנתיים של אימון התנגדות הדרגתי לא פגעו בגדילה (Sadres et al., 2001).'],
+  ['5 ק"ג שריר יזניקו את חילוף החומרים בכמה מאות קלוריות',0,'שריר ≈ 13 קק"ל לק"ג ביום, שומן ≈ 4.5 – החלפת 5 ק"ג ≈ 42.5 קק"ל.'],
+  ['אימון התנגדות בונה גם עצם',1,'ושומר על רזרבה תפקודית מול סרקופניה.'],
+  ['עם הגיל יש ירידה במסת השריר',1,'סרקופניה – ירידה במסת השריר, בכוח ובתפקוד.'],
+  ['מתחילה ומתאמנת ותיקה משתפרות באותו קצב',0,'תמורה פוחתת – מתחילה משתפרת מהר יותר.'],
+  ['אחרי הפסקה ארוכה מתחילים תמיד מאפס',0,'שריר שהתאמן בעבר חוזר לכושר מהר יותר.'],
+  ['מכונות לא דורשות משגיח',1,'זה אחד היתרונות שלהן לעומת משקולות חופשיות.'],
+  ['ילדים לא יכולים להתאמן בחדר כושר לפני גיל 14',0,'מאז 2005 – מגיל 6.'],
+  ['מתאמן בן 80 רשאי להתאמן בחדר כושר',1,'אין גיל מקסימלי, בכפוף להצהרה או אישור.'],
+  ['חניכה בקורס רשאית להדריך לבד',0,'רק מדריכה מוסמכת עם תעודה מבית ספר מוכר.']
+];
+
+/* ---- plan builder clients: slots [label, [correct, wrong, wrong], why] ---- */
+const CLIENTS = [
+  { n: 'הילה', a: '34 · מתאמנת שנה', g: 'רוצה להיות חזקה יותר', slots: [
+    ['תדירות', ['2–3 אימוני כוח בשבוע לכל קבוצת שרירים','אימון כוח פעם בחודש','אותו אימון כל יום בלי מנוחה'], 'צריך גירוי קבוע עם זמן להתאוששות ולפיצוי יסף.'],
+    ['עצימות', ['כ-75%–85% מ-1RM (5–10 חזרות)','30% מ-1RM','100% בכל סט'], 'לכוח – עומס גבוה יחסית, לפי טבלת ה-RM.'],
+    ['סוג', ['אימון התנגדות במשקולות ומכונות','הליכה בלבד','מתיחות בלבד'], 'ספציפיות: כדי להתחזק – אימון התנגדות.'],
+    ['התקדמות', ['להוסיף בהדרגה משקל או חזרות','לקפוץ בבת אחת לכפול משקל','להישאר על אותו משקל חודשים'], 'הדרגתיות + עומס יסף.'] ] },
+  { n: 'רותם', a: '28 · רצה חובבת', g: 'מתכוננת לריצת 10 ק"מ', slots: [
+    ['סוג', ['בעיקר ריצה','בעיקר רכיבה על אופניים','בעיקר מתיחות'], 'ספציפיות: מתכוננים לריצה – רצים.'],
+    ['עצימות', ['רוב הריצות בעצימות שבה אפשר להגיד כמה מילים','כל ריצה עד שאי אפשר לדבר','הליכה איטית בלבד'], 'מבחן הדיבור: כמה מילים בכל פעם = בינונית.'],
+    ['משך', ['מעל 10 דקות, ומאריכים בהדרגה','2 דקות','שלוש שעות כבר מהשבוע הראשון'], 'סבולת לב-ריאה – פעילות מעל 10 דקות; הדרגתיות.'],
+    ['תוספת', ['גם אימוני כוח לפחות פעמיים בשבוע','בלי כוח בכלל','רק כפיפות בטן'], 'WHO: לפחות פעמיים בשבוע כוח לכל קבוצות השרירים.'] ] },
+  { n: 'אסתר', a: '67 · מתחילה', g: 'רוצה לשמור על עצמאות וחוזק', slots: [
+    ['סוג', ['אימון התנגדות + פעילות אירובית','רק מתיחות','שום אימון כוח – מסוכן בגיל הזה'], 'אימון התנגדות בונה שריר ועצם ונלחם בסרקופניה.'],
+    ['תדירות כוח', ['לפחות פעמיים בשבוע','פעם בחודש','כל יום עד כשל'], 'לפי WHO.'],
+    ['אירובי', ['150–300 דקות בשבוע בעצימות בינונית','20 דקות בחודש','600 דקות כבר מהשבוע הראשון'], 'WHO 2020.'],
+    ['התקדמות', ['להתחיל בקל ולהעלות בהדרגה','להתחיל במשקלים מרביים','לא לשנות אף פעם'], 'הדרגתיות – וגם הצהרת בריאות לפני שמתחילים.'] ] },
+  { n: 'נוי', a: '12 · שחקנית כדורעף', g: 'רוצה לקפוץ גבוה יותר', slots: [
+    ['אישורים', ['הסכמת הורה + הצהרת בריאות','שום דבר','רק שתבוא עם חברה'], 'קטינה – הסכמת נציג.'],
+    ['מי מדריך', ['מדריך לאימון קטינים, בקשר עין','כל מתאמן ותיק','היא לבד עם סרטון'], 'רק מדריך לאימון קטינים מלמד ומפקח.'],
+    ['סוג', ['קפיצות ותרגילי התנגדות מותאמים','שחייה בלבד','ישיבה על אופניים'], 'ספציפיות – כדורעף = קפיצות.'],
+    ['קבוצה במכונות', ['עד 8 ילדות למדריך','עד 15','בלי הגבלה'], 'גיל 6–14 במכונות ואירובי: עד 8.'] ] },
+  { n: 'שני', a: '40 · יושבת כל היום', g: 'רוצה להתחיל לזוז', slots: [
+    ['יעד שבועי', ['150 דקות בעצימות בינונית כיעד, בבנייה הדרגתית','20 דקות בשבוע','7 שעות כבר מהיום הראשון'], 'WHO + הדרגתיות.'],
+    ['עצימות', ['כזו שמאפשרת לדבר, ואז בינונית','מקסימום מהיום הראשון','בלי שום מאמץ'], 'מבחן הדיבור כמדד פשוט.'],
+    ['ישיבה', ['להפחית ישיבה ולשלב תנועה, אפילו קלה','לא משנה','לשבת יותר כדי לנוח'], 'WHO: כל פעילות עדיפה על ישיבה.'],
+    ['מסמך', ['טופס הצהרת בריאות','בדיקת מאמץ חובה','אין צורך בכלום'], 'מאז 2015 – הצהרת בריאות.'] ] }
+];
+
+/* ---- shift incidents: [zone, title, [correct, wrong, wrong], why] zones: 0 cardio 1 machines 2 free 3 abs 4 reception ---- */
+const INCIDENTS = [
+  [4,'ילדה בת 13 בלי הסכמת הורה',['לא מתחילה עד שתביא הסכמת נציג','מאשרת אם היא מבטיחה','מאשרת רק אירובי'],'קטין – רק אחרי הסכמת נציגו.'],
+  [1,'9 ילדים בני 10 במכונות עם מדריכה אחת',['מפצלת – עד 8 למדריכה','משאירה, זה בסדר','מוסיפה עוד 6'],'גיל 6–14 במכונות: עד 8.'],
+  [2,'6 ילדים בני 12 במשקולות חופשיות עם מדריך אחד',['מפצלת – עד 5','זה בסדר עד 10','זה בסדר עד 15'],'משקולות חופשיות בגיל 6–14: עד 5.'],
+  [1,'מכונה שלא נבדקה 8 חודשים, וקטינים מתאמנים',['מוציאה משימוש עד בדיקה','ממשיכים כרגיל','בודקים בעוד שנה'],'בדיקה כל 6 חודשים.'],
+  [4,'מתאמן חדש לא מילא הצהרת בריאות',['ממלא טופס הצהרת בריאות לפני האימון','מתאמן קודם, ממלא אחר כך','צריך בדיקת מאמץ'],'מאז 2015.'],
+  [2,'מתאמנת מתחה על מזרן בין המשקולות החופשיות',['מעבירה אותה למתחם הבטן והמתיחות','משאירה','מזיזה את המשקולות אליה'],'מתחם הבטן והמתיחות – רחוק מהמשקולות.'],
+  [0,'מעבר חסום בספסלים ליד ההליכונים',['מפנה את המעבר','משאירה עד הערב','מוסיפה עוד ספסל'],'מעברים פנויים ממכשולים.'],
+  [0,'אופני כושר לא מקובעים לרצפה, וילדים בחדר',['מקבעת לקרקע','משאירה – הם כבדים','מעבירה לחוץ'],'מכשירים מקובעים לקרקע.'],
+  [3,'מתאמנת: "משקולות ינפחו אותי, אני רק בבטן"',['מסבירה שזה מיתוס ומציעה אימון התנגדות','מסכימה','ממליצה רק על כפיפות בטן'],'אין "התנפחות" ואין הורדת שומן ממוקדת.'],
+  [4,'חבר מהקורס מציע להחליף אותך במשמרת',['מסרבת – רק מדריך מוסמך','מסכימה','מסכימה אם הוא ישאל אותך בטלפון'],'רק עם תעודת הסמכה.'],
+  [4,'תיק העזרה הראשונה חסר',['משלימה מיד','בשבוע הבא','לא צריך'],'תמיד תיק עזרה ראשונה זמין.'],
+  [4,'ילד בן 5 בטיפול שיקומי, עם הפיזיותרפיסט שלו',['מאשרת','מסרבת – רק מגיל 6','מאשרת רק עם אמא'],'זה החריג המותר.'],
+  [2,'נערה בת 13 בספסל לחיצה – המדריכה לקטינים מסתכלת לצד השני',['מבקשת קשר עין לאורך כל האימון','זה בסדר לרגע','שתמשיך לבד'],'קשר עין רציף עם קטינים.'],
+  [1,'מתאמנת מבולבלת: "איך בוחרים משקל במכונה הזאת?"',['מראה לה את הפין בבורר','אומרת לה לנחש','מעמיסה לה צלחות על מכונת בורר'],'Selectorized – פין.'],
+  [0,'מתאמן בן 80 שואל אם הוא "זקן מדי"',['אין גיל מקסימלי, בכפוף להצהרה','רק עד 75','רק עם ליווי'],'כל מי שמעל 6.']
+];
+
+/* ===== anatomy (anat) ===== */
+B('anat',1,'מהי אנטומיה?',['חקר צורת ומבנה איברי הגוף ויחסי הגומלין ביניהם','חקר איך מערכות הגוף פועלות','חקר תאים במיקרוסקופ','חקר הגוף במצבי חולי'],'פיזיולוגיה – איך מערכות פועלות; היסטולוגיה – תאים ורקמות; פתולוגיה – מצבי חולי.');
+B('anat',2,'מה חוקרת ההיסטולוגיה?',['מבנה התאים והרקמות (מיקרוסקופ)','מצבי חולי','תנועה במפרקים','הורמונים'],'היסטולוגיה – מבנה תאים ורקמות.');
+B('anat',2,'קטבוליזם הוא...',['פירוק חומרים ל"אבני בניין", למשל בעיכול','בניית תאים וסינתזה','הפרשת זיעה','התכווצות שריר'],'אנאבוליזם – הרכבת תרכובות ובניית תאים.');
+B('anat',2,'אנאבוליזם הוא...',['הרכבת תרכובות ובניית תאים – סינתזה','פירוק מזון','פינוי פסולת','ויסות חום'],'שני חלקי המטבוליזם: קטבוליזם (פירוק) ואנאבוליזם (בנייה).');
+B('anat',1,'איזה אברון מייצר אנרגיה ואוגר אותה ב-ATP?',['מיטוכונדריה','ריבוזום','גרעין','ליזוזום'],'כש-ATP מתפרקת נוצרת אנרגיה לתפקוד הרקמות.');
+B('anat',2,'מה תפקיד הריבוזום?',['מפעל לייצור חלבוני התא','אחסון אנרגיה','פינוי פסולת','מרכז הבקרה'],'ה-DNA שולח "מסרון" RNA לריבוזום ליצירת חלבונים.');
+B('anat',2,'מה תפקיד הליזוזום?',['מערכת העיכול והפרשת הפסולת של התא','ייצור חלבונים','הפרשת חומרים מחוץ לתא','ייצור ATP'],'גולג׳י – חומרים להפרשה מחוץ לתא.');
+B('anat',1,'מהו גרעין התא?',['מרכז הבקרה של התא, מכיל את החומר התורשתי','נוזל התא','קרום התא','מפעל חלבונים'],'כרומוזום = מארז של DNA.');
+B('anat',3,'מהו אפופטוזיס?',['מנגנון המוות המתוכנן של התא – "השעון הביולוגי"','חלוקת תאים','קליטת מזון','ייצור חלבון'],'תכונות התא: תגובתיות, התרבות, מוות.');
+B('anat',1,'מהי הומאוסטזיס?',['שמירה על סביבה פנימית יציבה למרות סביבה חיצונית משתנה','התכווצות שריר','חלוקת תאים','פירוק מזון'],'למשל טמפרטורת הגוף מול טמפרטורת הסביבה.');
+B('anat',3,'חלל מערכת העיכול נחשב...',['סביבה חיצונית','סביבה פנימית','רקמת חיבור','מערכת עצבים'],'אין עליו שליטה ובקרה כמו על הסביבה הפנימית.');
+B('anat',1,'כמה סוגי רקמה עיקריים יש בחלוקה הכללית?',['4 – אפיתל, חיבור, שריר, עצב','2','6','10'],'בגוף כ-260 סוגי רקמות, בחלוקה כללית ל-4.');
+B('anat',2,'אילו מהבאים הן רקמות חיבור "שלדיות"?',['עצם וסחוס','רצועה וגיד','שומן ודם','עור ומעי'],'אמיתיות: רצועה, גיד. מיוחדות: שומן, דם.');
+B('anat',2,'מהן שלוש שכבות העור?',['אפידרמיס, דרמיס, היפודרמיס','אקטין, מיוזין, סרקומר','גוף, זיז צידי, זיז אחורי','קולגן, אלסטין, מטריקס'],'העור – רקמת אפיתל: הגנה, הפרדה, ויסות חום.');
+B('anat',2,'מה ההבדל בין קולגן לאלסטין?',['קולגן – חוזק, לא נמתח; אלסטין – גמיש, נמתח אך נוטה להיקרע','אין הבדל','קולגן נמתח, אלסטין לא','שניהם תאי עצם'],'היחס ביניהם נקבע לפי תפקיד הרקמה.');
+B('anat',1,'רצועה (Ligament) מחברת...',['עצם לעצם','שריר לעצם','עצב לשריר','עור לשריר'],'רצועה: ייצוב סטטי והגבלת טווח התנועה. קולגן > אלסטין.');
+B('anat',1,'גיד (Tendon) מחבר...',['שריר לעצם','עצם לעצם','שתי רצועות','סחוס לסחוס'],'הגיד ממשיך את השריר ומעביר את הכוח לעצם.');
+B('anat',3,'מה תפקיד חיישני גולג׳י בגיד?',['מודדים מתח; בעומס רב מדי המוח מורה לשריר להרפות','מייצרים חלבון','אוגרים סידן','מאיצים הולכה עצבית'],'Tendon reflex – מנגנון הגנה.');
+B('anat',2,'למה פציעות בגיד ובסחוס מחלימות לאט?',['אספקת דם נמוכה','יש בהם יותר מדי עצבים','הם עשויים עצם','כי הם לא זזים'],'לעומתם העצם עשירה בכלי דם – יכולת ריפוי גבוהה.');
+B('anat',2,'איפה נמצא סחוס סיבי?',['דיסק בין-חולייתי ומניסקוס בברך','אפרכסת האוזן','קצוות העצמות','קנה הנשימה'],'סחוס סיבי – עשיר בקולגן, בולם זעזועים.');
+B('anat',2,'איפה נמצא סחוס היאליני?',['בקצוות העצמות ובקנה הנשימה','באפרכסת','בדיסק','במניסקוס'],'היאליני – תנועה חלקה והגנה על המפרק. נשחק בגיל המבוגר.');
+B('anat',2,'סחוס אלסטי נמצא ב...',['אפרכסת האוזן ובית הבליעה','דיסק','ברך','קצות העצם'],'עשיר באלסטין – לא מתאים לעומסים.');
+B('anat',1,'אוסטאובלסט הוא...',['תא בונה עצם','תא הורס עצם','תא עצם בוגר','תא סחוס'],'אוסטאוקלסט – הורס עצם; אוסטאוציט – תא עצם בוגר.');
+B('anat',2,'מה משפיע על בניית העצם?',['עומסים – דחיסה ונשיאת משקל','שינה בלבד','מתיחות','שתיית מים'],'התחדשות העצם היא תהליך דינמי שמושפע מעומסים.');
+B('anat',2,'לוחית הצמיחה היא...',['אזור סחוסי שממנו נבנית העצם בזמן הגדילה','קרום העצם','מח העצם','סוג של גיד'],'נמצאת בחלק הספוגי של העצם.');
+B('anat',1,'איזה שריר הוא משורטט אבל לא רצוני?',['שריר הלב','שריר השלד','שריר חלק','דלתואיד'],'שלד – משורטט רצוני; חלק – לא רצוני; לב – משורטט לא רצוני.');
+B('anat',2,'מהי יחידה מוטורית?',['עצב מוטורי וסיבי השריר שהוא מעצבב','שריר אחד שלם','מפרק וגיד','זוג אקטין-מיוזין'],'ככל שיותר יחידות מוטוריות מתכווצות – הכוח גדול יותר.');
+B('anat',3,'מה אומר חוק "הכל או לא כלום"?',['סיב שריר לא מתכווץ עד סף מסוים – ואז מתכווץ בעוצמה מרבית','השריר תמיד מתכווץ כולו','כל השרירים מתכווצים יחד','אין התכווצות בלי כאב'],'הכוח מווסת לפי מספר היחידות המוטוריות שמגויסות.');
+B('anat',3,'מהו סרקומר?',['היחידה בין שני קווי Z, עם פילמנטי אקטין ומיוזין','סוג של עצם','חלק מהגיד','תא עצב'],'מיופיבריל = שורת סרקומרים. ראש המיוזין מושך את האקטין.');
+B('anat',2,'מה תפקיד מעטפת המיאלין?',['מגבירה את מהירות ההולכה העצבית','מייצרת חלבון','מחברת שריר לעצם','אוגרת אנרגיה'],'עוטפת את האקסון.');
+B('anat',2,'נוירון מוטורי מעביר מידע...',['מהמוח לפריפריה (לשרירים)','מהפריפריה למוח','בין נוירונים במוח בלבד','לעור בלבד'],'תחושתי – מהפריפריה למוח; אינטרנוירון – מקשר.');
+B('anat',2,'מה כוללת "המערכת הפאסיבית" של מערכת התנועה?',['עצמות, מפרקים, רצועות וגידים','שרירים','מערכת העצבים','לב וריאות'],'אקטיבית – שרירים; שולטת – מערכת העצבים.');
+B('anat',2,'מה תפקיד מערכת הלימפה?',['מסייעת בניקוי הדם','ויסות בהורמונים','קליטת מידע','תנועה'],'אנדוקרינית – הורמונים; כסות – העור.');
+/* ===== skeleton & joints (skel) ===== */
+B('skel',1,'כמה חוליות צוואר יש?',['7','12','5','4'],'7 צוואר, 12 חזה, 5 מותני, ואז עצה וזנב.');
+B('skel',1,'כמה חוליות מותניות (Lumbar) יש?',['5','7','12','3'],'7 צוואר, 12 חזה, 5 מותני.');
+B('skel',2,'כמה צלעות "מרחפות" יש?',['2 (זוגות)','5','0','12'],'12 זוגות צלעות, מתוכם 2 מרחפות.');
+B('skel',2,'הפיקה (פטלה) היא עצם...',['ססמואידית','שטוחה','ארוכה','אי-רגולרית'],'ססמואידית – פיקה; שטוחה – גולגולת, צלעות; אי-רגולרית – שכמה, אגן, לסת.');
+B('skel',2,'השכמה היא עצם...',['אי-רגולרית','ארוכה','ססמואידית','קצרה'],'גם אגן ולסת.');
+B('skel',1,'מה שמה של עצם הירך?',['פמור (Femur)','הומרוס','טיביה','פיבולה'],'הומרוס – זרוע; טיביה+פיבולה – שוק.');
+B('skel',1,'אילו עצמות יוצרות את האמה?',['רדיוס ואולנה','טיביה ופיבולה','הומרוס וסקפולה','פמור ופטלה'],'Ulna + Radius.');
+B('skel',2,'מפרק הכתף הוא מפרק...',['מכתש ועלי (Ball & Socket)','ציר מפרקי (Hinge)','אוכף','תפר'],'גם מפרק הירך.');
+B('skel',2,'מפרק המרפק הוא...',['ציר מפרקי (Hinge)','מכתש ועלי','ציר סובב','החלקה'],'Hinge.');
+B('skel',3,'בין איזה חוליות יש מפרק ציר סובב (Pivot)?',['Atlas–Axis (חוליות הצוואר העליונות)','L4–L5','בין הצלעות','בין עצמות הגולגולת'],'Pivot – סיבוב הראש.');
+B('skel',3,'עצמות הגולגולת מחוברות ב...',['תפר (Suture)','מכתש ועלי','אוכף','ציר מפרקי'],'מפרק פיברוטי ללא תזוזה.');
+B('skel',2,'דיסקים בין החוליות הם דוגמה למפרק...',['סחוסי – תנועה קלה','סינוביאלי','פיברוטי ללא תזוזה','מכתש ועלי'],'גם המפרק בין צלע לסטרנום.');
+B('skel',2,'מה מאפיין מפרק סינוביאלי?',['תנועה משמעותית, קפסולה ונוזל סינוביאלי','אין תנועה','רק בגולגולת','בלי רצועות'],'כתף, ירך, ברך.');
+B('skel',3,'מה ממלא הקרום הסינוביאלי?',['מפריש נוזל סינוביאלי לחלל המפרקי','מייצר תאי דם','בונה עצם','מחבר שריר לעצם'],'הקפסולה עוטפת את המפרק, ורצועות מחזקות מבחוץ.');
+B('skel',2,'ACL ו-PCL הן...',['הרצועות הצולבות של הברך','רצועות הכתף','שרירי הירך','סחוסי הקרסול'],'MCL/LCL – הרצועות הצידיות; מניסקוס – סחוס סיבי.');
+B('skel',2,'מה מתפקידי השלד?',['הגנה, תמיכה, מנוף לתנועה, ייצור תאי דם ומשק הסידן','רק תמיכה','עיכול מזון','ויסות הורמונים'],'בית החזה גם משתתף בנשימה; האגן במנגנון ההליכה.');
+B('skel',3,'הזיז האחורי של החוליה נקרא...',['Spinous process','Transverse process','Body','Glenoid'],'Body – גוף החוליה; Transverse – זיז צידי.');
+B('skel',3,'הגלנואיד, האקרומיון והקורקואיד הם חלקים של...',['השכמה (סקפולה)','האגן','הברך','החוליה'],'הגלנואיד – "השקע" של מפרק הכתף.');
+B('skel',2,'טאלוס וקלקנאוס הן עצמות...',['הקרסול והעקב','האמה','הגולגולת','כף היד'],'קלקנאוס – עצם העקב.');
+/* ===== planes & movement (move) ===== */
+B('move',1,'הכתף ביחס למרפק היא...',['פרוקסימלית','דיסטלית','לאטרלית','אינפריורית'],'פרוקסימלי – קרוב להתחלת האיבר; דיסטלי – רחוק.');
+B('move',1,'הברך ביחס לירך היא...',['דיסטלית','פרוקסימלית','מדיאלית','סופריורית'],'רחוקה יותר מתחילת הגפה.');
+B('move',1,'יד ימין ביחס לרגל שמאל היא...',['קונטרא-לטרלית','איפסי-לטרלית','מדיאלית','פרוקסימלית'],'צד מנוגד = קונטרא; אותו צד = איפסי.');
+B('move',1,'עין ימין ביחס לאוזן ימין היא...',['איפסי-לטרלית','קונטרא-לטרלית','דיסטלית','אינטרנל'],'אותו צד.');
+B('move',2,'במנח אנטומי, הזרת של יד ימין ביחס לאגודל היא...',['מדיאלית','לאטרלית','פרוקסימלית','סופריורית'],'במנח אנטומי כפות הידיים פונות קדימה – הזרת קרובה לקו המדיאן.');
+B('move',2,'הזרת של רגל ימין ביחס לבוהן היא...',['לאטרלית','מדיאלית','דיסטלית','איפסי'],'רחוקה מקו המדיאן.');
+B('move',1,'הראש ביחס לצוואר הוא...',['סופריורי','אינפריורי','פוסטריורי','דיפ'],'סופריור – עליון.');
+B('move',2,'אצבעות כף הרגל ביחס לעקב הן...',['אנטריוריות (קדמיות)','פוסטריוריות','סופריוריות','מדיאליות'],'אנטריור – קדמי.');
+B('move',2,'שריר הישר הבטני ביחס לשרירי הליבה העמוקים הוא...',['סופרפישיאל (שטחי)','דיפ (עמוק)','אינטרנל','פרוקסימלי'],'שטחי מול עמוק.');
+B('move',2,'אפרכסת האוזן ביחס לאיבר השמיעה הפנימי היא...',['אקסטרנל','אינטרנל','דיפ','דיסטלית'],'חיצונית.');
+B('move',1,'מישור סגיטלי (חיצי) מחלק את הגוף ל...',['ימין ושמאל','קדמי ואחורי','עליון ותחתון','פנים וחוץ'],'קורונלי – קדמי/אחורי; הוריזונטלי – עליון/תחתון.');
+B('move',1,'באיזה מישור מתרחשים כיפוף ויישור (Flexion/Extension)?',['סגיטלי','קורונלי','הוריזונטלי','אין מישור'],'קורונלי – הרחקה/קירוב וכיפוף צידי; הוריזונטלי – סיבובים.');
+B('move',2,'הרמת יד קדימה למדף גבוה – איזו תנועה ובאיזה מישור?',['כיפוף כתף – סגיטלי','הרחקת כתף – קורונלי','סיבוב פנימי – הוריזונטלי','יישור כתף – קורונלי'],'Flexion במישור הסגיטלי.');
+B('move',2,'פתיחת רגליים לעמידת פיסוק – איזו תנועה ובאיזה מישור?',['הרחקת ירך – קורונלי','כיפוף ירך – סגיטלי','סיבוב חיצוני – הוריזונטלי','קירוב ירך – סגיטלי'],'Abduction במישור הקורונלי (חזיתי).');
+B('move',2,'כיפוף צידי של הגוף מתרחש במישור...',['קורונלי (חזיתי)','סגיטלי','הוריזונטלי','אין'],'Side flexion.');
+B('move',3,'עמידת "צ׳רלי צ׳פלין" (כפות רגליים החוצה) – איזו תנועה בירך?',['סיבוב חיצוני – מישור הוריזונטלי','הרחקה – קורונלי','כיפוף – סגיטלי','סיבוב פנימי – סגיטלי'],'External rotation.');
+B('move',3,'יד לכתף הנגדית (לרוחב החזה) – איזו תנועה?',['קירוב אופקי – מישור הוריזונטלי','כיפוף – סגיטלי','הרחקה – קורונלי','יישור – סגיטלי'],'Horizontal adduction.');
+B('move',2,'קימה מישיבה – מה קורה בברך?',['יישור (Extension) – סגיטלי','כיפוף – קורונלי','סיבוב – הוריזונטלי','הרחקה – קורונלי'],'גם הירך מתיישרת.');
+B('move',1,'Retraction של השכמות הוא...',['קירוב שכמות','הרחקת שכמות','הרמת כתפיים','הורדת כתפיים'],'Protraction – הרחקה; Elevation – הרמה; Depression – הורדה.');
+B('move',3,'מה קורה בהטיית אגן קדמית (APT)?',['הלורדוזה המתנית גדלה ושרירי הבטן מתארכים','הלורדוזה משתטחת','שרירי הבטן מתקצרים','הקיפוזה החזית גדלה'],'ב-PPT: הלורדוזה משתטחת, הבטן מתקצרת והקיפוזה גדלה.');
+B('move',3,'מה קורה בהטיית אגן אחורית (PPT)?',['הלורדוזה המתנית משתטחת ושרירי הבטן מתקצרים','הלורדוזה גדלה','ה-ASIS מתגלגל קדימה','הבטן מתארכת'],'בישיבה – יותר לכיוון הסקרום.');
+/* ===== muscles (musc) ===== */
+B('musc',1,'שריר תמיד...',['מושך – גם כשהוא מתארך','דוחף','מושך רק כשהוא מתקצר','לא פועל במנוחה'],'השריר מושך; טונוס = עבודת השריר במנוחה.');
+B('musc',1,'התכווצות קונצנטרית היא...',['השריר מתקצר תוך כדי עבודה','השריר מתארך תוך כדי עבודה','כיווץ בלי תנועה','הרפיה'],'איזומטרי – בלי תנועה; אקסצנטרי – מתארך בשליטה.');
+B('musc',2,'בהורדה איטית של המשקולת בכפיפת מרפק, הבייספס עובד...',['אקסצנטרית','קונצנטרית','איזומטרית','לא עובד'],'השריר מתארך בשליטה – ויסות התנועה.');
+B('musc',1,'בפלאנק שרירי הבטן עובדים...',['איזומטרית','קונצנטרית','אקסצנטרית','לא עובדים'],'כיווץ בלי תנועה.');
+B('musc',2,'נקודת המוצא (Origin) של שריר היא בדרך כלל...',['נייחת ופרוקסימלית','נעה ודיסטלית','באמצע השריר','בגיד אכילס'],'Insertion – בדרך כלל נעה ודיסטלית (משתנה בפעולה מייצבת).');
+B('musc',2,'מהי הפעולה העיקרית של הלאטיסימוס דורסי?',['יישור, קירוב וסיבוב פנימי של הכתף','הרחקת כתף','כיפוף מרפק','קירוב שכמות בלבד'],'הגדול מכולם, מחבר כתף לאגן – וגם APT.');
+B('musc',2,'מה תפקיד הרומבואידים?',['קירוב שכמות וסיבוב כלפי מטה','הרחקת כתף','כיפוף גב','הרמת כתפיים בלבד'],'יושבים מתחת לטרפז.');
+B('musc',2,'אילו ארבעה שרירים יוצרים את ה-Rotator cuff?',['סופרא-ספינטוס, אינפרא-ספינטוס, טרס מינור, סאבסקפולריס','דלתואיד, טרפז, לאט, חזה','בייספס, טרייספס, בראכיאליס, ברכיורדיאליס','ארבעת ראשי הירך'],'S.I.T.S – מייצבים את ההומרוס בגלנואיד.');
+B('musc',3,'הסופרא-ספינטוס אחראי בעיקר על...',['הרחקת כתף ב-0–30 מעלות; עובר מתחת לאקרומיון','סיבוב פנימי','כיפוף מרפק','קירוב שכמות'],'אינפרא-ספינטוס וטרס מינור – סיבוב חיצוני.');
+B('musc',3,'מה תפקיד הסרטוס אנטריור?',['הצמדת השכמה לצלעות וסיבוב כלפי מעלה','כיפוף מרפק','יישור גב','הרחקת ירך'],'דוגמה: פלאנק ושכיבות סמיכה.');
+B('musc',1,'מה הפעולה העיקרית של הדלתואיד?',['הרחקת כתף (Abduction)','כיפוף מרפק','יישור ירך','סיבוב שכמה'],'קדמי – כיפוף; אחורי – יישור.');
+B('musc',2,'מה הפעולה העיקרית של הפקטורליס מייג׳ור?',['קירוב אופקי, סיבוב פנימי וקירוב','הרחקה','סיבוב חיצוני','יישור מרפק'],'"לחיצת כדור".');
+B('musc',2,'מתי הבייספס בעמדה החזקה ביותר?',['כיפוף מרפק עם סופינציה','כיפוף מרפק בפרונציה','יישור מרפק','במנח נייטרלי'],'הבייספס גם עושה סופינציה.');
+B('musc',1,'מי האנטגוניסט של הבייספס?',['טרייספס','בראכיאליס','דלתואיד','פקטורליס'],'טרייספס – יישור מרפק.');
+B('musc',3,'הברכיורדיאליס חזק ביותר כאשר האמה במנח...',['נייטרלי ("לחיצת יד")','סופינציה','פרונציה','יישור מלא'],'בראכיאליס – מתחת לבייספס, כיפוף מרפק.');
+B('musc',2,'מה הפעולה של הישר הבטני (Rectus abdominis)?',['כיפוף, כיפוף צידי ו-PPT','סיבוב לצד הנגדי בלבד','ייצוב בלבד','APT'],'שריר "כפיפות הבטן".');
+B('musc',3,'מה תפקיד הטרנסברס אבדומיניס?',['ייצוב עמוד השדרה ע"י הגברת לחץ תוך-בטני','כיפוף גב','סיבוב','APT'],'השכבה העמוקה.');
+B('musc',3,'האקסטרנל אובליק בצד ימין מסובב את הגו...',['לשמאל (לצד הנגדי)','לימין','לא מסובב','רק מכופף'],'האינטרנל אובליק – מסובב לאותו צד.');
+B('musc',3,'האיליופסואס מבצע כיפוף ירך ובנוסף...',['APT – מגדיל את הלורדוזה המתנית','PPT','יישור ברך','הרחקת ירך'],'לעיתים מעורב בכאבי גב תחתון.');
+B('musc',2,'הגלוטאוס מקסימוס מבצע...',['יישור וסיבוב חיצוני של הירך, ו-PPT','הרחקה וסיבוב פנימי','כיפוף ירך','יישור ברך'],'גלוטאוס מדיוס – הרחקה וסיבוב פנימי, מייצב אגן בהליכה.');
+B('musc',2,'הגלוטאוס מדיוס חשוב במיוחד ל...',['ייצוב האגן בזמן נשיאת משקל בהליכה','יישור הברך','כיפוף מרפק','נשימה'],'יחד עם המקרבים.');
+B('musc',1,'מה הפעולה העיקרית של הקוואדריספס?',['יישור ברך (וכיפוף ירך)','כיפוף ברך','הרחקת ירך','הרמת עקב'],'4 שרירים; נאחז בטוברוסיטי של הטיביה. גם APT.');
+B('musc',1,'מה הפעולה העיקרית של ההמסטרינג?',['יישור ירך וכיפוף ברך','יישור ברך','קירוב ירך','הרמת עקב'],'3 שרירים, מוצא באיסכיום. גם PPT.');
+B('musc',2,'הגסטרוקנמיוס מבצע...',['כפיפה פלנטרית בקרסול וכיפוף ברך','כפיפה דורסלית','יישור ברך','הרחקת ירך'],'נאחז דרך גיד אכילס בקלקנאוס.');
+B('musc',2,'מי מבצע כפיפה דורסלית ואינברסיה בקרסול?',['טיביאליס אנטריור','גסטרוקנמיוס','סרטוריוס','המסטרינג'],'אגוניסט-אנטגוניסט לגסטרוקנמיוס.');
+B('musc',3,'מהו השריר הארוך בגוף?',['סרטוריוס (חייטים)','קוואדריספס','לאטיסימוס','גסטרוקנמיוס'],'בצורת S, מוצא ב-ASIS, משפיע על ירך וברך.');
+B('musc',2,'כמה שרירים בקבוצת מקרבי הירך?',['5','3','4','2'],'מסייעים ליציבות האגן בנשיאת משקל.');
+B('musc',2,'הטרפז הוא שריר ה"לא רוצה" – כמה חלקים יש לו?',['שלושה: עליון, אמצעי, תחתון','אחד','שניים','ארבעה'],'הרמה, קירוב, הורדה וסיבוב שכמה, ויישור צוואר.');
+
+/* ===== match sets for new stations ===== */
+const ORGANELLES = [['מיטוכונדריה','ייצור אנרגיה ואחסון ב-ATP'],['ריבוזום','מפעל לחלבוני התא'],['גרעין','מרכז הבקרה, מכיל DNA'],['ליזוזום','עיכול ופינוי פסולת התא'],['גולג׳י','חומרים להפרשה מחוץ לתא'],['ממברנה','הפרדה, סינון, הגנה ותקשורת'],['רשת אנדופלזמטית','"מסלולים" להעברת וייצור חומרים'],['ציטופלזמה','נוזל התא שמכיל את האברונים']];
+const TISSUES = [['רצועה','מחברת עצם לעצם ומייצבת'],['גיד','מחבר שריר לעצם'],['סחוס היאליני','מצפה קצוות עצמות – תנועה חלקה'],['סחוס סיבי','דיסק ומניסקוס – בלימת זעזועים'],['סחוס אלסטי','אפרכסת – גמישות'],['אוסטאובלסט','תא בונה עצם'],['אוסטאוקלסט','תא הורס עצם'],['מיאלין','מאיץ הולכה עצבית']];
+const JOINTS = [['מכתש ועלי','כתף'],['ציר מפרקי (Hinge)','מרפק'],['ציר סובב (Pivot)','Atlas–Axis'],['אליפסה','שורש כף היד'],['אוכף','אצבעות'],['החלקה','עצמות טרסליות'],['תפר','עצמות הגולגולת']];
+const MUSCLES = [['לאטיסימוס דורסי','יישור, קירוב וסיבוב פנימי של הכתף'],['רומבואידים','קירוב שכמות'],['דלתואיד','הרחקת כתף'],['פקטורליס מייג׳ור','קירוב אופקי של הכתף'],['בייספס','כיפוף מרפק + סופינציה'],['טרייספס','יישור מרפק'],['קוואדריספס','יישור ברך'],['המסטרינג','יישור ירך וכיפוף ברך'],['גלוטאוס מדיוס','הרחקת ירך, ייצוב אגן'],['גסטרוקנמיוס','כפיפה פלנטרית בקרסול'],['טיביאליס אנטריור','כפיפה דורסלית בקרסול'],['טרנסברס אבדומיניס','ייצוב ע"י לחץ תוך-בטני']];
+const LEVELS = ['רמה כימית – מולקולות','תא','רקמה','איבר','מערכת','אורגניזם'];
+const PELVIS = [['לאטיסימוס דורסי',0],['זוקפי הגב',0],['איליופסואס',0],['קוואדריספס',0],['סרטוריוס',0],['ישר בטני',1],['אקסטרנל אובליק',1],['גלוטאוס מקסימוס',1],['המסטרינג',1]];
+/* skeleton hotspots: [name, english, x, y, r] in a 300x600 view */
+const BONES = [['גולגולת','Skull',150,48,30],['לסת','Mandible',150,92,14],['עצם הבריח','Clavicle',104,128,12],['עצם החזה','Sternum',150,175,14],['צלעות','Ribs',118,190,16],['עמוד השדרה (חוליות)','Vertebrae',150,250,12],['עצם הזרוע','Humerus',78,200,14],['רדיוס ואולנה (אמה)','Radius + Ulna',62,290,14],['עצמות שורש כף היד','Carpals',55,352,11],['אגן','Pelvis',112,318,16],['עצם העצה','Sacrum',150,322,10],['עצם הירך','Femur',122,400,15],['פיקה','Patella',124,458,10],['טיביה ופיבולה (שוק)','Tibia + Fibula',126,520,14],['עצמות הקרסול והעקב','Talus + Calcaneus',126,578,11]];
+
+/* ===== exercise library for the pro builder ===== */
+/* cats: push pull knee hip core cardio mob power cuff arms calf */
+const EXL = [
+  { id:'squat', n:'סקוואט עם מוט', c:['knee'], m:['קוואדריספס','גלוטאוס מקסימוס','מקרבי ירך'], multi:1, free:1 },
+  { id:'legpress', n:'לחיצת רגליים במכונה', c:['knee'], m:['קוואדריספס','גלוטאוס מקסימוס'], multi:1 },
+  { id:'rdl', n:'דדליפט רומני', c:['hip'], m:['המסטרינג','גלוטאוס מקסימוס','זוקפי הגב'], multi:1, free:1 },
+  { id:'bridge', n:'גשר עכוז (Hip thrust)', c:['hip'], m:['גלוטאוס מקסימוס','המסטרינג'], multi:1 },
+  { id:'abd', n:'הרחקת ירך במכונה', c:['hip'], m:['גלוטאוס מדיוס'], multi:0 },
+  { id:'bench', n:'לחיצת חזה עם מוט', c:['push'], m:['פקטורליס מייג׳ור','טרייספס','דלתואיד קדמי'], multi:1, free:1 },
+  { id:'pushup', n:'שכיבות סמיכה', c:['push','core'], m:['פקטורליס מייג׳ור','טרייספס','סרטוס אנטריור'], multi:1 },
+  { id:'ohp', n:'לחיצת כתפיים במשקולות יד', c:['push'], m:['דלתואיד','טרייספס','טרפז'], multi:1, free:1 },
+  { id:'latpull', n:'פולי עליון', c:['pull'], m:['לאטיסימוס דורסי','בייספס','רומבואידים'], multi:1 },
+  { id:'row', n:'חתירה בכבל', c:['pull'], m:['רומבואידים','טרפז','לאטיסימוס דורסי','בייספס'], multi:1 },
+  { id:'extrot', n:'סיבוב חיצוני בכבל', c:['cuff'], m:['אינפרא-ספינטוס','טרס מינור'], multi:0 },
+  { id:'curl', n:'כפיפת מרפקים', c:['arms'], m:['בייספס','בראכיאליס','ברכיורדיאליס'], multi:0, free:1 },
+  { id:'pushdown', n:'פשיטת מרפקים בפולי', c:['arms'], m:['טרייספס'], multi:0 },
+  { id:'calf', n:'הרמות עקבים', c:['calf'], m:['גסטרוקנמיוס'], multi:0 },
+  { id:'plank', n:'פלאנק', c:['core'], m:['טרנסברס אבדומיניס','ישר בטני','סרטוס אנטריור'], multi:0, iso:1 },
+  { id:'crunch', n:'כפיפות בטן', c:['core'], m:['ישר בטני','אקסטרנל אובליק'], multi:0 },
+  { id:'boxjump', n:'קפיצות לקופסה', c:['power'], m:['קוואדריספס','גלוטאוס מקסימוס','גסטרוקנמיוס'], multi:1, power:1 },
+  { id:'run', n:'ריצה במסילה', c:['cardio'], m:['סבולת לב-ריאה'], cardio:1 },
+  { id:'bike', n:'אופני כושר', c:['cardio'], m:['סבולת לב-ריאה'], cardio:1 },
+  { id:'hfstretch', n:'מתיחת כופפי ירך', c:['mob'], m:['איליופסואס','קוואדריספס'], stretch:1 },
+  { id:'pecstretch', n:'מתיחת חזה בפתח דלת', c:['mob'], m:['פקטורליס מייג׳ור'], stretch:1 },
+  { id:'hamstretch', n:'מתיחת המסטרינג', c:['mob'], m:['המסטרינג'], stretch:1 }
+];
+const CATN = { push:'דחיפה (עליון)', pull:'משיכה (עליון)', knee:'רגליים – ברך', hip:'רגליים – ירך ואגן', core:'ליבה', cardio:'אירובי', mob:'גמישות', power:'כוח מתפרץ', cuff:'מייצבי כתף', arms:'זרועות', calf:'שוק' };
+const LOADS = ['90% · 3–4 חזרות','85% · 5–6 חזרות','80% · 7–8 חזרות','75% · 9–10 חזרות','70% · 11–12 חזרות'];
+const SETS = ['סט אחד','2–3 סטים','4–5 סטים'];
+const FREQ = ['פעם בשבוע','2–3 פעמים בשבוע','6–7 פעמים בשבוע'];
+const PROG = ['הדרגתית – מוסיפים משקל או חזרות כשהסט נעשה קל','קפיצה – משקל כפול בשבוע הבא','קבועה – אותו משקל חודשים'];
+const CHECKS = ['טופס הצהרת בריאות','חימום לפני האימון','הסכמת הורה','מדריך לאימון קטינים','השגחה בתרגילי משקולות חופשיות כבדים'];
+/* need: required cats; mus: [[muscles any-of], min, label]; must: ids required; avoid: [ids, reason]; load/sets/freq: acceptable indexes */
+const PROS = [
+  { n:'הילה', a:34, lvl:'שנה של ניסיון', g:'כוח כללי לכל הגוף', story:'רוצה להתחזק בכל הגוף, מתאמנת שלוש פעמים בשבוע.', need:['push','pull','knee','hip','core'], load:[1,2,3], sets:[1,2], freq:[1], minor:0 },
+  { n:'רותם', a:28, lvl:'רצה חובבת', g:'ריצת 10 ק"מ', story:'מתכוננת לתחרות בעוד חודשיים. רוצה גם רגליים חזקות שיחזיקו את הריצה.', need:['cardio','knee','hip','core'], mus:[[['גסטרוקנמיוס'],1,'עבודה על השוק (גסטרוקנמיוס) לדחיפה בריצה']], must:[['run'],'ספציפיות: מתכוננים לריצה – רצים'], load:[3,4], sets:[1], freq:[1], minor:0 },
+  { n:'אסתר', a:67, lvl:'מתחילה', g:'שמירה על עצמאות וחוזק', story:'מרגישה שקשה לה לקום מכיסא נמוך. רוצה להישאר חזקה ועצמאית.', need:['push','pull','knee','cardio'], avoid:[['boxjump'],'קפיצות לא מתאימות למתחילה בת 67 – מתחילים בהדרגה'], load:[3,4], sets:[0,1], freq:[1], minor:0 },
+  { n:'מיטל', a:31, lvl:'מתאמנת חצי שנה', g:'פחות לחץ בגב התחתון', story:'יש לה הטיית אגן קדמית (APT) ולורדוזה מוגברת. יושבת הרבה מול מחשב.', need:['hip','core','mob'], mus:[[['גלוטאוס מקסימוס','המסטרינג','ישר בטני','אקסטרנל אובליק'],2,'חיזוק שרירים שמבצעים PPT (עכוז, המסטרינג, בטן)']], must:[['hfstretch'],'מתיחת כופפי הירך – האיליופסואס מגביר APT'], load:[2,3,4], sets:[1], freq:[1], minor:0 },
+  { n:'נוי', a:12, lvl:'שחקנית כדורעף', g:'לקפוץ גבוה יותר', story:'מגיעה עם אמא, משחקת בקבוצה. רוצה קפיצה חזקה יותר.', need:['power','knee','core'], must:[['boxjump'],'ספציפיות: כדורעף = קפיצות'], load:[4], sets:[1], freq:[1], minor:1 },
+  { n:'דנה', a:26, lvl:'מתאמנת שנתיים', g:'יציבה – כתפיים "נופלות" קדימה', story:'עובדת במשרד, הכתפיים מעוגלות קדימה (Protraction).', need:['pull','cuff','core','mob'], mus:[[['רומבואידים','טרפז'],1,'חיזוק מקרבי השכמות (רומבואידים, טרפז)']], must:[['pecstretch'],'מתיחת החזה – הפקטורליס מושך את הכתף קדימה'], load:[2,3,4], sets:[1], freq:[1], minor:0 }
+];
+
+{
+const $ = s => document.querySelector(s);
+const stage = $('#stage');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+const store = { get(k, d){ try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch(e){ return d; } }, set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} } };
+
+/* ---------- difficulty ---------- */
+const DIFFS = [
+  { id: 0, n: 'מתחילה', d: 'יותר זמן, 3 רמזים, אזור פגיעה רחב', time: 1.45, zone: .26, speed: .8, tol: .1, dmg: 12, hints: 3, mult: 1, lv: [1, 2], spawn: 6.5, life: 16, swipe: 0 },
+  { id: 1, n: 'מתקדמת', d: 'זמן רגיל, רמז אחד, שאלות קשות יותר', time: 1, zone: .19, speed: 1, tol: .07, dmg: 18, hints: 1, mult: 1.25, lv: [1, 2, 3], spawn: 4.8, life: 12, swipe: 9 },
+  { id: 2, n: 'אלופה', d: 'מעט זמן, בלי רמזים, אזור צר, הכול נגד השעון', time: .7, zone: .13, speed: 1.3, tol: .045, dmg: 25, hints: 0, mult: 1.6, lv: [2, 3], spawn: 3.4, life: 9, swipe: 6 }
+];
+
+/* ---------- state ---------- */
+const S = { name: '', diff: store.get('noa-diff', 1), score: 0, combo: 0, maxCombo: 0, idx: -1, res: {}, missed: [], energy: 100, hints: 0, boost: 0, flags: {}, review: false };
+const D = () => DIFFS[S.diff];
+
+/* ---------- audio ---------- */
+let ac = null;
+function tone(f, d, type, vol, when) {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const t = ac.currentTime + (when || 0), o = ac.createOscillator(), g = ac.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(f, t);
+    g.gain.setValueAtTime(vol || .12, t); g.gain.exponentialRampToValueAtTime(.001, t + d);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + d);
+  } catch (e) {}
+}
+const sfx = {
+  ok(){ tone(660,.12,'triangle'); tone(990,.18,'triangle',.12,.09); },
+  no(){ tone(180,.25,'sawtooth',.08); },
+  whistle(){ tone(2100,.12,'square',.05); tone(2300,.3,'square',.05,.13); },
+  tick(){ tone(880,.05,'square',.04); },
+  win(){ [523,659,784,1046].forEach((f,i)=>tone(f,.25,'triangle',.12,i*.11)); },
+  beat(){ tone(110,.09,'sine',.25); },
+  alarm(){ tone(740,.12,'square',.05); tone(560,.12,'square',.05,.14); },
+  power(){ [400,600,800,1200].forEach((f,i)=>tone(f,.12,'sawtooth',.06,i*.06)); }
+};
+
+/* ---------- voice ---------- */
+let voiceOn = false, heVoice = null;
+function findVoice(){
+  try { const vs = speechSynthesis.getVoices().filter(v => /^he|^iw/i.test(v.lang)); heVoice = vs.find(v => /carmit|female/i.test(v.name)) || vs[0] || null; } catch(e) { heVoice = null; }
+}
+try { speechSynthesis.onvoiceschanged = findVoice; } catch(e) {}
+findVoice();
+function speak(t){
+  if (!voiceOn) return;
+  try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/[–•]/g, ',')); u.lang = 'he-IL'; if (heVoice) u.voice = heVoice; u.rate = 1.02; u.pitch = 1.08; speechSynthesis.speak(u); } catch(e) {}
+}
+$('#voiceBtn').addEventListener('click', () => {
+  voiceOn = !voiceOn; findVoice();
+  const b = $('#voiceBtn'); b.classList.toggle('on', voiceOn);
+  b.textContent = voiceOn ? (heVoice ? 'קול המאמנת: פועל' : 'קול המאמנת: פועל (אין קול עברי במכשיר)') : 'קול המאמנת: כבוי';
+  if (voiceOn) speak('הקול שלי פועל. יאללה!'); else try { speechSynthesis.cancel(); } catch(e) {}
+});
+
+/* ---------- coach ---------- */
+const MOUTH = { happy:'M98 90 Q110 102 122 90', wow:'M104 90 Q110 104 116 90 Q110 84 104 90', think:'M100 94 Q110 90 120 94', sad:'M100 96 Q110 88 120 96' };
+function say(text, mood){
+  $('#bubble').textContent = text;
+  $('#mouth').setAttribute('d', MOUTH[mood || 'happy']);
+  $('#armR').setAttribute('d', (mood === 'wow' || mood === 'happy') ? 'M146 132 Q178 150 176 118' : 'M146 132 Q170 160 164 190');
+  speak(text);
+}
+const PRAISE = ['יש! ככה עובדים!','מעולה, עוד חזרה כזאת!','וואו, את בפורמה!','בול! הראש עובד כמו השרירים.','איזה כוח! ממשיכות.','מושלם. זה נכנס לזיכרון השרירי.','מקצוענית!','זה הסטנדרט של מדריכה!'];
+const OOPS = ['לא נורא, נושמות ולומדות.','קרוב! תקראי את ההסבר.','טעות היא חלק מהאימון.','אוף, כמעט. עכשיו זה ייזכר.'];
+function toast(t){ const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2700); }
+
+/* ---------- badges ---------- */
+const BADGES = [
+  ['streak10','רצף 10','10 תשובות נכונות ברצף'], ['perfectset','סט מושלם','4 הרמות מושלמות בסט'], ['clean','תחנה נקייה','תחנה בלי אף טעות'],
+  ['planner','מתכננת על','כל התוכניות בציון מלא'], ['shift','אלופת המשמרת','משמרת בלי אירוע שהתפספס'], ['timing','תזמון זהב','3 תזמונים בשיא פיצוי היסף'],
+  ['nohint','בלי רמזים','סיום בלי להשתמש ברמז'], ['champ','אלופה','סיום ברמת אלופה'], ['master','מאמנת על','90% דיוק ומעלה']
+];
+const earned = new Set(store.get('noa-badges', []));
+function badge(id){
+  if (S.flags['b_' + id]) return; S.flags['b_' + id] = 1;
+  const b = BADGES.find(x => x[0] === id); if (!b) return;
+  const isNew = !earned.has(id); earned.add(id); store.set('noa-badges', [...earned]);
+  if (isNew) { toast('תג חדש: ' + b[1]); sfx.power(); }
+}
+const badgeSvg = on => `<svg viewBox="0 0 26 26"><circle cx="13" cy="13" r="12" fill="${on ? 'var(--sun)' : 'var(--line)'}"/><path d="M13 5l2.4 5 5.4.6-4 3.7 1.1 5.3L13 17l-4.9 2.6 1.1-5.3-4-3.7 5.4-.6z" fill="${on ? '#ff5a4e' : 'var(--mut)'}"/></svg>`;
+
+/* ---------- HUD ---------- */
+function hud(){
+  $('#score').textContent = S.score;
+  const m = (1 + Math.min(S.combo, 10) / 10) * (S.boost ? 2 : 1);
+  $('#combo').textContent = '×' + m.toFixed(1).replace('.0', '');
+  $('#comboPill').classList.toggle('boost', S.boost > 0);
+  const bpm = 78 + Math.min(S.combo, 12) * 7;
+  $('#bpm').textContent = bpm; $('#heart').style.setProperty('--beat', (60 / bpm).toFixed(2) + 's');
+  $('#en').style.width = S.energy + '%'; $('#enbox').classList.toggle('low', S.energy < 30);
+}
+function popAt(el, txt){
+  if (!el) return;
+  const r = el.getBoundingClientRect(), sr = stage.getBoundingClientRect();
+  const p = document.createElement('div'); p.className = 'pop'; p.textContent = txt;
+  p.style.left = (r.left - sr.left + r.width / 2 - 30) + 'px'; p.style.top = (r.top - sr.top) + 'px';
+  stage.appendChild(p); setTimeout(() => p.remove(), 1000);
+}
+let waterPending = false;
+function award(ok, sid, el, bonus, miss){
+  const r = S.res[sid] = S.res[sid] || { ok: 0, n: 0 };
+  r.n++;
+  if (ok) {
+    r.ok++; S.combo++; S.maxCombo = Math.max(S.maxCombo, S.combo);
+    const pts = Math.round((100 + (bonus || 0)) * (1 + Math.min(S.combo, 10) / 10) * D().mult * (S.boost ? 2 : 1));
+    S.score += pts; sfx.ok(); popAt(el, '+' + pts);
+    S.energy = Math.min(100, S.energy + 4);
+    if (S.boost) S.boost--;
+    if (S.combo === 5 || S.combo === 12) { S.boost = 3; toast('שייק חלבון! ×2 ל-3 התשובות הבאות'); sfx.power(); }
+    if (S.combo >= 10) badge('streak10');
+  } else {
+    S.combo = 0; S.boost = 0; sfx.no(); S.energy = Math.max(0, S.energy - D().dmg);
+    if (miss) S.missed.push(miss);
+    if (S.energy <= 0) waterPending = true;
+  }
+  hud();
+}
+/* water break: shown before continuing when energy hit 0 */
+function waterCheck(cont){
+  if (!waterPending) return cont();
+  waterPending = false;
+  const lost = Math.min(S.score, 300); S.score -= lost; S.energy = 55; hud();
+  const ov = document.createElement('div'); ov.className = 'overlay';
+  ov.innerHTML = `<div><div class="disp">הפסקת מים!</div><p class="q">האנרגיה נגמרה. הפסדת ${lost} נקודות, ומילאנו לך 55% אנרגיה.</p><button class="big" id="wb">חוזרת לאימון</button></div>`;
+  stage.appendChild(ov); say('עצרי רגע. שתי מים, תנשמי, ונחזור חזקות יותר.', 'sad');
+  $('#wb').onclick = () => { ov.remove(); cont(); };
+}
+
+/* ---------- confetti ---------- */
+const cv = $('#fx'), cx = cv.getContext('2d'); let parts = [], raf = 0;
+function confetti(){
+  cv.width = innerWidth; cv.height = innerHeight;
+  const cols = ['#ff5a4e','#ffc93c','#1f9d6b','#ffffff','#22161a'];
+  for (let i = 0; i < 140; i++) parts.push({ x: innerWidth / 2, y: innerHeight / 3, vx: (Math.random() - .5) * 14, vy: Math.random() * -12 - 2, r: Math.random() * 6 + 3, c: pick(cols), a: Math.random() * 6, life: 120 });
+  if (!raf) loop();
+}
+function loop(){
+  cx.clearRect(0, 0, cv.width, cv.height);
+  parts.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += .35; p.a += .2; p.life--; cx.save(); cx.translate(p.x, p.y); cx.rotate(p.a); cx.fillStyle = p.c; cx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); cx.restore(); });
+  parts = parts.filter(p => p.life > 0 && p.y < cv.height + 20);
+  raf = parts.length ? requestAnimationFrame(loop) : 0;
+  if (!raf) cx.clearRect(0, 0, cv.width, cv.height);
+}
+
+/* ---------- generated calculation questions ---------- */
+const RM = [[100,'1'],[95,'2'],[90,'3-4'],[85,'5-6'],[80,'7-8'],[75,'9-10'],[70,'11-12']];
+const GEN = {
+  rmReps(){ const i = rnd(1, 6), r = RM[i]; return { t: 'load', lv: 1, q: `על המוט ${r[0]}% מה-1RM. כמה חזרות אפשר לבצע בערך?`, o: [r[1], ...shuffle(RM.filter(x => x[1] !== r[1]).map(x => x[1])).slice(0, 3)], why: `טבלת RM: ${r[0]}% ≈ ${r[1]} חזרות. ככל שהאחוז גבוה – פחות חזרות.` }; },
+  oneRM(){
+    const opts = [[90,'3–4'],[85,'5–6'],[80,'7–8'],[75,'9–10']], [p, reps] = pick(opts);
+    const orm = rnd(8, 28) * 5, w = Math.round(orm * p / 100 / 2.5) * 2.5, ans = Math.round(w / (p / 100) / 2.5) * 2.5;
+    const wr = [ans - 15, ans + 15, w + 5].filter(x => x !== ans && x > 0);
+    return { t: 'load', lv: 3, q: `הרמת ${w} ק"ג ל-${reps} חזרות עד כשל. מה ה-1RM המשוער?`, o: [ans + ' ק"ג', ...wr.map(x => x + ' ק"ג')], why: `${reps} חזרות ≈ ${p}% מ-1RM, ולכן ${w} ÷ ${p / 100} ≈ ${ans} ק"ג.` };
+  },
+  rel(){
+    const n1 = pick(['דנה','מיכל','גלי','עדי']), n2 = pick(['שירה','ליאת','רוני','הדר'].filter(x => x !== n1));
+    let a, b, la, lb; do { a = rnd(11, 18) * 5; b = rnd(11, 18) * 5; la = rnd(14, 26) * 5; lb = rnd(14, 26) * 5; } while (Math.abs(la / a - lb / b) < .12 || a === b);
+    const ra = (la / a).toFixed(2), rb = (lb / b).toFixed(2), win = la / a > lb / b ? n1 : n2;
+    return { t: 'comp', lv: 2, s: `<b>${n1}</b> שוקלת ${a} ק"ג ומרימה ${la} ק"ג. <b>${n2}</b> שוקלת ${b} ק"ג ומרימה ${lb} ק"ג.`, q: 'מי חזקה יותר בכוח יחסי?', o: [win, win === n1 ? n2 : n1, 'שתיהן שוות', 'אי אפשר לחשב'], why: `כוח יחסי = משקל מורם ÷ משקל גוף: ${n1} ${ra}, ${n2} ${rb}.` };
+  },
+  muscle(){ const k = rnd(2, 10), ans = +(8.5 * k).toFixed(1); return { t: 'comp', lv: 3, q: `מתאמנת החליפה ${k} ק"ג שומן ב-${k} ק"ג שריר. בכמה עלתה ההוצאה היומית במנוחה?`, o: [ans + ' קק"ל', (13 * k) + ' קק"ל', (k * 100) + ' קק"ל', (4.5 * k) + ' קק"ל'], why: `שריר ≈ 13 קק"ל לק"ג ביום, שומן ≈ 4.5: (13 − 4.5) × ${k} = ${ans} קק"ל. מעט מאוד!` }; },
+  who(){
+    const mod = Math.random() < .6, n = rnd(2, 5), m = mod ? pick([20,25,30,40,45,50]) : pick([15,20,25,30]), tot = n * m, ok = mod ? tot >= 150 : tot >= 75;
+    return { t: 'warm', lv: 2, q: `${n} אימונים בשבוע של ${m} דקות בעצימות ${mod ? 'בינונית' : 'גבוהה'}. האם זה עומד בהמלצת WHO לאירובי?`, o: ok ? ['כן','לא','רק אם מוסיפים מתיחות','אי אפשר לדעת'] : ['לא','כן','רק אם מוסיפים מתיחות','אי אפשר לדעת'], why: `${n} × ${m} = ${tot} דקות. היעד: ${mod ? '150–300 בעצימות בינונית' : '75–150 בעצימות גבוהה'}.` };
+  },
+  minors(){
+    const free = Math.random() < .5, young = Math.random() < .5, lim = free ? (young ? 5 : 10) : (young ? 8 : 15), cnt = lim + pick([-2, -1, 0, 1, 2]), ok = cnt <= lim;
+    return { t: 'law', lv: 2, s: `מדריכה לאימון קטינים עם <b>${cnt} מתאמנים בגיל ${young ? '6–14' : '14–18'}</b> ב${free ? 'משקולות חופשיות' : 'מכונות התנגדות ומכשירים אירוביים'}.`, q: 'זה מותר?', o: ok ? ['כן',`לא – המקסימום ${lim - 2}`,'רק עם הורה נוכח','רק בבוקר'] : [`לא – המקסימום ${lim}`,'כן','כן, אם יש מצלמות','כן, אם הם מנוסים'], why: `מכונות ואירובי: 6–14 עד 8, 14–18 עד 15. משקולות חופשיות: 5 ו-10.` };
+  }
+};
+function draw(topic, n, gens){
+  const lv = D().lv;
+  let pool = shuffle(BANK.filter(q => q.t === topic && lv.includes(q.lv)));
+  const out = pool.slice(0, n).map(q => ({ ...q }));
+  (gens || []).forEach(g => out.push(GEN[g]()));
+  return shuffle(out);
+}
+
+/* ---------- quiz engine (correct answer = o[0]) ---------- */
+let timerId = 0;
+function quiz(sid, qs, opt, done){
+  let i = 0; const T = opt.time ? Math.round(opt.time * D().time) : 0;
+  const next = () => waterCheck(() => {
+    if (i >= qs.length) return done();
+    const q = qs[i], order = shuffle(q.o.map((t, k) => ({ t, k })));
+    stage.innerHTML = `
+      <div class="qhead"><span>${esc(opt.label || '')} · ${i + 1} מתוך ${qs.length}</span><span id="tleft">${T ? T + ' שנ׳' : ''}</span></div>
+      ${T ? '<div class="tbar"><i id="tb"></i></div>' : ''}
+      ${q.s ? `<div class="scen">${q.s}</div>` : ''}
+      <p class="q">${esc(q.q)}</p>
+      <div class="opts">${order.map((o, n) => `<button class="opt" data-k="${o.k}"><span class="k">${n + 1}</span><span>${esc(o.t)}</span></button>`).join('')}</div>
+      ${S.hints > 0 && q.o.length > 2 ? `<div class="tools"><button class="hint" id="hint">רמז מנועה – 50/50 (נשארו ${S.hints})</button></div>` : ''}
+      <div id="after"></div>`;
+    let locked = false, t0 = performance.now();
+    const finish = (k, el) => {
+      if (locked) return; locked = true; cancelAnimationFrame(timerId); document.onkeydown = null;
+      const ok = k === 0, left = T ? Math.max(0, T - (performance.now() - t0) / 1000) : 0;
+      stage.querySelectorAll('.opt').forEach(b => { b.disabled = true; if (+b.dataset.k === 0) b.classList.add('ok'); });
+      if (!ok && el) el.classList.add('no');
+      const h = $('#hint'); if (h) h.remove();
+      award(ok, sid, el || stage.querySelector('.opt.ok'), Math.round(left * 4), ok ? null : q);
+      say(ok ? pick(PRAISE) : (k === -1 ? 'נגמר הזמן! הנה התשובה.' : pick(OOPS)), ok ? 'wow' : 'sad');
+      $('#after').innerHTML = `<div class="why">${esc(q.why)}</div><div class="foot"><button class="big" id="nx">${i + 1 < qs.length ? 'לחזרה הבאה' : 'סיום התרגיל'}</button></div>`;
+      $('#nx').focus(); $('#nx').onclick = () => { i++; next(); };
+    };
+    stage.querySelectorAll('.opt').forEach(b => b.onclick = () => finish(+b.dataset.k, b));
+    const hb = $('#hint');
+    if (hb) hb.onclick = () => {
+      S.hints--; S.flags.usedHint = 1;
+      shuffle([...stage.querySelectorAll('.opt')].filter(b => b.dataset.k !== '0')).slice(0, 2).forEach(b => b.classList.add('gone'));
+      hb.remove(); say('הורדתי לך שתי תשובות. את יכולה!', 'happy');
+    };
+    document.onkeydown = e => { const n = +e.key; if (n >= 1 && n <= order.length) { const b = stage.querySelectorAll('.opt')[n - 1]; if (!b.classList.contains('gone')) finish(+b.dataset.k, b); } };
+    if (T) {
+      let lastSec = T;
+      const step = () => {
+        const left = T - (performance.now() - t0) / 1000, tb = $('#tb'); if (!tb || locked) return;
+        tb.style.transform = `scaleX(${Math.max(0, left / T)})`;
+        const sec = Math.ceil(left); if (sec !== lastSec) { lastSec = sec; $('#tleft').textContent = Math.max(0, sec) + ' שנ׳'; if (sec <= 3 && sec > 0) sfx.tick(); }
+        if (left <= 0) return finish(-1, null);
+        timerId = requestAnimationFrame(step);
+      };
+      timerId = requestAnimationFrame(step);
+    }
+  });
+  next();
+}
+
+/* ---------- match ---------- */
+const PAIRS = [
+  ['סבולת לב-ריאה','קליטה, הובלה וניצול חמצן בפעילות של מעל 10 דקות'], ['כוח מתפרץ','כוח מרבי בזמן הקצר ביותר'],
+  ['סבולת כוח','הפקת כוח כנגד התנגדות לאורך זמן'], ['זריזות','שינוי כיוון מהיר תוך שמירה על מהירות ושיווי משקל'],
+  ['גמישות','תנועת מפרק בכל הטווח, בחופשיות וללא כאב'], ['קואורדינציה','הנעת חלקי גוף שונים לתנועה אחת חלקה ומבוקרת'],
+  ['זמן תגובה','הזמן מהופעת גירוי חיצוני ועד התגובה'], ['כוח מרבי','הכוח הגדול ביותר כנגד התנגדות בפעולה אחת'],
+  ['מהירות','הנעת איבר או גוף מנקודה לנקודה הכי מהר'], ['שיווי משקל','שמירה על יציבות הגוף בעמידה או בתנועה']
+];
+function match(sid, done, set, prompt){
+  const pairs = shuffle(set || PAIRS).slice(0, S.diff === 2 ? 8 : 6);
+  const L = shuffle(pairs.map((p, i) => ({ t: p[0], i }))), R = shuffle(pairs.map((p, i) => ({ t: p[1], i })));
+  let sel = null, left = pairs.length, errs = 0;
+  const T = Math.round(70 * D().time), t0 = performance.now(); let alive = true;
+  stage.innerHTML = `<div class="qhead"><span>התאמה נגד השעון</span><span class="clock" id="mc">${T}</span></div>
+    <p class="q">${esc(prompt || 'הקישי על מרכיב, ואז על ההגדרה שלו. כל זוג מהיר = בונוס.')}</p>
+    <div class="match"><div class="col">${L.map(x => `<button class="tile" data-side="L" data-i="${x.i}">${esc(x.t)}</button>`).join('')}</div>
+    <div class="col">${R.map(x => `<button class="tile" data-side="R" data-i="${x.i}">${esc(x.t)}</button>`).join('')}</div></div>`;
+  const end = () => { alive = false; if (!errs) badge('clean'); setTimeout(done, 600); };
+  const tick = () => { if (!alive) return; const l = Math.ceil(T - (performance.now() - t0) / 1000); const mc = $('#mc'); if (!mc) return; mc.textContent = Math.max(0, l); if (l <= 0) { say('נגמר הזמן! הזוגות שנשארו נספרים כטעות.', 'sad'); for (let k = 0; k < left; k++) award(false, sid, null, 0, null); return end(); } setTimeout(tick, 250); };
+  tick();
+  stage.querySelectorAll('.tile').forEach(b => b.onclick = () => {
+    if (!alive) return;
+    if (b.dataset.side === 'L') { stage.querySelectorAll('.tile[data-side=L]').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); sel = b; return; }
+    if (!sel) { say('קודם בחרי מרכיב מהעמודה הראשונה.', 'think'); return; }
+    if (sel.dataset.i === b.dataset.i) {
+      sel.classList.replace('sel', 'done'); b.classList.add('done');
+      award(true, sid, b, Math.round(Math.max(0, T - (performance.now() - t0) / 1000))); sel = null; left--;
+      say(pick(PRAISE), 'wow'); if (!left) end();
+    } else {
+      errs++; b.classList.add('no'); setTimeout(() => b.classList.remove('no'), 400);
+      const p = pairs[+sel.dataset.i];
+      award(false, sid, null, 0, { q: 'מה מתאים ל: ' + p[0] + '?', o: [p[1]], why: p[0] + ': ' + p[1] });
+      say('לא זאת ההגדרה. נסי שוב!', 'sad');
+      if (waterPending) { alive = false; waterCheck(() => { alive = true; tick(); }); }
+    }
+  });
+}
+
+/* ---------- reps ---------- */
+function reps(sid, done){
+  const rounds = shuffle(RM.slice(1)).slice(0, 3).sort((a, b) => b[0] - a[0]);
+  let r = 0;
+  const round = () => {
+    if (r >= rounds.length) return done();
+    const R = rounds[r];
+    const q = { q: `על המוט ${R[0]}% מה-1RM שלך. כמה חזרות אפשר לבצע בערך?`, o: [R[1], ...shuffle(RM.filter(x => x[1] !== R[1]).map(x => x[1])).slice(0, 3)], why: `טבלת RM: ${R[0]}% ≈ ${R[1]} חזרות.` };
+    quiz(sid, [q], { label: 'עומס על המוט' }, () => lift(R, 1 + r * .25));
+  };
+  const lift = (R, sp) => {
+    const need = 5, Z = D().zone; let got = 0, perfect = 0, pos = 0, dir = 1, speed = .9 * sp * D().speed, alive = true;
+    stage.innerHTML = `<div class="kicker">ביצוע הסט · ${R[0]}% מ-1RM</div>
+      <p class="q">הקישי (או רווח) כשהעיגול באזור הירוק. ${need} חזרות. אמצע האזור = "מושלם".</p>
+      <div class="barbell"><svg viewBox="0 0 360 120"><g id="bb" style="transition:transform .15s"><rect x="20" y="52" width="320" height="10" rx="5" fill="var(--mut)"/>
+      <rect x="40" y="22" width="22" height="70" rx="6" fill="var(--coral)"/><rect x="64" y="30" width="16" height="54" rx="5" fill="var(--ink)"/>
+      <rect x="298" y="22" width="22" height="70" rx="6" fill="var(--coral)"/><rect x="280" y="30" width="16" height="54" rx="5" fill="var(--ink)"/></g></svg></div>
+      <div class="repcount"><span id="rc">0</span> / ${need}</div>
+      <div class="rhythm" id="rh"><div class="zone" style="left:${(50 - Z * 50).toFixed(1)}%;width:${(Z * 100).toFixed(1)}%"><i></i></div><div class="dot" id="dt"></div></div>
+      <div class="row" style="justify-content:center"><button class="big" id="go">הרמה!</button></div>`;
+    say('נשימה, גב ישר, ולהרים בזמן!', 'happy');
+    const rh = $('#rh'), dt = $('#dt'), bb = $('#bb'); let last = performance.now();
+    const anim = now => { if (!alive) return; const d = (now - last) / 1000; last = now; pos += dir * speed * d; if (pos > 1) { pos = 1; dir = -1; } if (pos < 0) { pos = 0; dir = 1; } dt.style.left = (pos * (rh.clientWidth - 46)) + 'px'; requestAnimationFrame(anim); };
+    requestAnimationFrame(anim);
+    const hit = () => {
+      if (!alive) return;
+      const c = pos, good = Math.abs(c - .5) < Z / 2, perf = Math.abs(c - .5) < Z / 7;
+      if (good) {
+        got++; if (perf) perfect++; sfx.beat();
+        bb.style.transform = 'translateY(-22px)'; setTimeout(() => bb.style.transform = '', 160);
+        S.score += Math.round((perf ? 60 : 30) * D().mult); popAt($('#go'), perf ? 'מושלם!' : 'יפה!'); hud();
+        $('#rc').textContent = got; speed *= 1.08;
+      } else { sfx.no(); S.energy = Math.max(0, S.energy - 4); hud(); say('מוקדם או מאוחר מדי. קצב!', 'think'); }
+      if (got >= need) {
+        alive = false; document.onkeydown = null;
+        if (perfect >= 4) badge('perfectset');
+        say(perfect >= 3 ? 'סט מושלם! טכניקה מדהימה.' : 'סט הושלם!', 'wow');
+        stage.insertAdjacentHTML('beforeend', `<div class="why">${perfect} הרמות מושלמות מתוך ${need}. ב-${R[0]}% מ-1RM – בערך ${R[1]} חזרות.</div><div class="foot"><button class="big" id="nx">לסט הבא</button></div>`);
+        $('#nx').onclick = () => { r++; round(); };
+      }
+    };
+    $('#go').onclick = hit;
+    document.onkeydown = e => { if (e.code === 'Space') { e.preventDefault(); hit(); } };
+  };
+  round();
+}
+
+/* ---------- supercompensation timing ---------- */
+function supercomp(sid, done){
+  const rounds = shuffle([{ text: 'מתאמנת בינונית, התאוששות רגילה.', k: .55, dur: 5.5 }, { text: 'מתאמנת מתקדמת שמתאוששת מהר.', k: .42, dur: 4.4 }, { text: 'אחרי אימון רגליים קשה – התאוששות איטית.', k: .7, dur: 4.8 }, { text: 'שבוע לחוץ עם מעט שינה – ההתאוששות מתעכבת.', k: .64, dur: 4.2 }]).slice(0, 3);
+  let r = 0, hits = 0;
+  const play = () => waterCheck(() => {
+    if (r >= rounds.length) { if (hits >= 3) badge('timing'); return done(); }
+    const R = rounds[r], tol = D().tol;
+    stage.innerHTML = `<div class="kicker">גירוי – התאוששות – הסתגלות · סבב ${r + 1} מתוך ${rounds.length}</div>
+      <p class="q">${esc(R.text)} הקישי על "אימון הבא!" בדיוק בשיא פיצוי היסף.</p>
+      <div class="fig"><svg id="cv"></svg></div>
+      <div class="row" style="margin-top:12px"><button class="big" id="go">אימון הבא!</button></div>`;
+    say('קודם עייפות, ואז עלייה. מתי מאמנים?', 'think');
+    const svg = $('#cv'); let t = 0, alive = true; const t0 = performance.now();
+    const f = x => x < .12 ? 0 : -Math.sin(Math.min(1, (x - .12) / .18) * Math.PI / 2) * 30 * Math.exp(-(x - .12) * 2) + (x > .2 ? 38 * Math.exp(-((x - R.k) ** 2) / .012) : 0);
+    let peakX = 0, pv = -1e9; for (let x = 0; x <= 1; x += .002) { const v = f(x); if (v > pv) { pv = v; peakX = x; } }
+    const geo = () => { const W = svg.clientWidth || 600, H = svg.clientHeight || 280; return { W, H, base: H * .58, sy: H / 110, X: x => 20 + x * (W - 40) }; };
+    const drawC = () => {
+      const { W, H, base, sy, X } = geo(), Y = v => base - v * sy;
+      let d = ''; for (let x = 0; x <= t; x += .004) d += (d ? 'L' : 'M') + X(x).toFixed(1) + ' ' + Y(f(x)).toFixed(1);
+      svg.innerHTML = `<line x1="20" x2="${W - 20}" y1="${base}" y2="${base}" stroke="var(--mut)" stroke-dasharray="6 6"/>
+        <text x="${W - 24}" y="${base - 8}" fill="var(--mut)" font-size="13">רמת בסיס</text>
+        <path d="${d}" fill="none" stroke="var(--coral)" stroke-width="5" stroke-linecap="round"/>
+        <circle cx="${X(t)}" cy="${Y(f(t))}" r="9" fill="var(--ink)"/>`;
+    };
+    const anim = now => { if (!alive) return; t = Math.min(1, (now - t0) / 1000 / R.dur); drawC(); if (t >= 1) return judge(); requestAnimationFrame(anim); };
+    requestAnimationFrame(anim);
+    const judge = () => {
+      if (!alive) return; alive = false;
+      const dist = Math.abs(t - peakX), ok = dist < tol, { H, X } = geo();
+      svg.insertAdjacentHTML('beforeend', `<line x1="${X(peakX)}" x2="${X(peakX)}" y1="12" y2="${H - 20}" stroke="var(--ok)" stroke-width="3" stroke-dasharray="4 4"/><text x="${X(peakX) + 6}" y="26" fill="var(--ok)" font-size="14" font-weight="700">שיא פיצוי היסף</text>`);
+      const why = t < peakX - tol ? (t < .35 ? 'מוקדם מדי: הגוף עוד בעייפות. אימונים צפופים מדי מובילים לירידה ביכולת.' : 'קצת מוקדם, לפני השיא.') : t > peakX + tol ? 'מאוחר מדי: השיפור כבר דועך וחוזר לרמת הבסיס.' : 'בול בשיא! זה הרגע לגירוי הבא.';
+      if (ok) hits++;
+      award(ok, sid, $('#go'), ok ? Math.round((tol - dist) * 1200) : 0, ok ? null : { q: 'מתי כדאי לתת את הגירוי הבא לפי מודל SRA?', o: ['בשיא פיצוי היסף'], why: 'אחרי עייפות והתאוששות היכולת עולה מעל הבסיס – בשיא הזה נותנים את הגירוי הבא.' });
+      say(why, ok ? 'wow' : 'sad'); $('#go').disabled = true;
+      stage.insertAdjacentHTML('beforeend', `<div class="why">${esc(why)}</div><div class="foot"><button class="big" id="nx">${r + 1 < rounds.length ? 'לסבב הבא' : 'המשך'}</button></div>`);
+      $('#nx').onclick = () => { r++; play(); };
+    };
+    $('#go').onclick = judge;
+  });
+  play();
+}
+
+/* ---------- sort the gym ---------- */
+const ZONES = [{ t: 'מתחם אירובי', d: 'קרדיו' }, { t: 'מכונות התנגדות', d: 'ייעודיות ורב-ייעודיות' }, { t: 'משקולות חופשיות', d: 'Free Weight' }, { t: 'בטן ומתיחות', d: 'רחוק מהמשקולות' }];
+const ITEMS = [['הליכון',0,'מסילת הליכה – קרדיו.'],['קרוס טריינר (אליפטיקל)',0],['מכשיר חתירה',0],['סטפר',0],['אופני כושר',0],
+  ['מכונת בורר (פין)',1,'Selectorized – פין.'],['מכונת סמית׳',1,'רב-ייעודית.'],['קרוס אובר',1,'רב-ייעודית.'],['מכונה בהעמסת צלחות',1,'Plate Loaded.'],['מכונה דואלית',1,'ייעודית לשני תרגילים.'],['מולטי-סטיישן',1],
+  ['מוט אולימפי 20 ק"ג',2],['מוט משושה (Hex)',2],['מוט EZ',2],['ספסל בשיפוע שלילי',2,'שלילי: ראש מתחת לאגן.'],['כיסא כומר',2],['כלוב (Rack)',2],['ציר לנדמיין',2],['כיסא רומי',2],['משקולות יד',2],
+  ['מזרן',3],['סולם קיר',3,'מתחם הבטן והמתיחות – רחוק מהמשקולות.'],['מתקן גמישות',3]];
+function sorter(sid, done, ZS, IT, title, cnt){
+  ZS = ZS || ZONES; IT = IT || ITEMS;
+  const zones = ZS.map(z => ({ ...z, got: [] }));
+  let pool = shuffle(IT).slice(0, cnt || (S.diff === 0 ? 10 : S.diff === 1 ? 13 : 16)), sel = null;
+  const render = () => {
+    stage.innerHTML = `<div class="kicker">מיון</div><p class="q">${esc(title || 'משאית ציוד הגיעה! הקישי על פריט ואז על המתחם הנכון.')}</p>
+      <div class="items">${pool.map((it, i) => `<button class="chip${sel === i ? ' sel' : ''}" data-i="${i}">${esc(it[0])}</button>`).join('') || '<span style="font-weight:700">הכול במקום!</span>'}</div>
+      <div class="zones">${zones.map((z, k) => `<button class="zonebox${sel !== null ? ' hint' : ''}" data-z="${k}"><h3>${esc(z.t)}</h3><span style="color:var(--mut);font-size:13px">${esc(z.d)}</span><div class="in">${z.got.map(x => `<span>${esc(x)}</span>`).join('')}</div></button>`).join('')}</div>`;
+    stage.querySelectorAll('.chip').forEach(b => b.onclick = () => { sel = +b.dataset.i; render(); });
+    stage.querySelectorAll('.zonebox').forEach(b => b.onclick = () => {
+      if (sel === null) { say('בחרי קודם פריט.', 'think'); return; }
+      const it = pool[sel], k = +b.dataset.z;
+      if (it[1] === k) { zones[k].got.push(it[0]); pool.splice(sel, 1); sel = null; award(true, sid, b); say(it[2] || pick(PRAISE), 'wow'); render(); if (!pool.length) setTimeout(done, 800); }
+      else { award(false, sid, null, 0, { q: 'לאן שייך: ' + it[0] + '?', o: [ZS[it[1]].t], why: it[0] + ' – ' + ZS[it[1]].t }); b.classList.add('no'); say('לא שם. נסי מתחם אחר.', 'sad'); setTimeout(() => b.classList.remove('no'), 400); if (waterPending) waterCheck(render); }
+    });
+  };
+  render();
+}
+
+/* ---------- myth swipe (speed boss on higher levels) ---------- */
+function swiper(sid, done){
+  const cards = shuffle(MYTHS).slice(0, S.diff === 0 ? 8 : 10);
+  let i = 0; const T = D().swipe;
+  const show = () => waterCheck(() => {
+    if (i >= cards.length) return done();
+    const c = cards[i];
+    stage.innerHTML = `<div class="qhead"><span>${T ? 'המתאמנת הספקנית' : 'מיתוס או עובדה'} · ${i + 1} מתוך ${cards.length}</span><span class="clock" id="sw">${T || ''}</span></div>
+      <p class="lead">גררי ימינה = עובדה, שמאלה = מיתוס (או כפתורים / חצים).</p>
+      <div class="deck"><div class="scard" id="sc"><small>${T ? '"שמעתי ש..."' : 'מה דעתך?'}</small><div class="disp">${esc(c[0])}</div></div></div>
+      <div class="swbtn"><button class="fact" id="bf">עובדה</button><button class="myth" id="bm">מיתוס</button></div><div id="after"></div>`;
+    if (i === 0 && T) say('המתאמנת הספקנית הגיעה! היא זורקת טענות מהר – תפריכי לפני שנגמר הזמן.', 'think'); else say(c[0], 'think');
+    const sc = $('#sc'); let x0 = null, dx = 0, locked = false; const t0 = performance.now();
+    const answer = isFact => {
+      if (locked) return; locked = true; document.onkeydown = null;
+      const ok = isFact === !!c[1];
+      if (isFact !== null) { sc.style.transform = `translateX(${isFact ? 400 : -400}px) rotate(${isFact ? 18 : -18}deg)`; sc.style.opacity = '0'; }
+      award(ok, sid, isFact ? $('#bf') : $('#bm'), T ? Math.round(Math.max(0, T - (performance.now() - t0) / 1000) * 8) : 0, ok ? null : { q: (c[1] ? 'עובדה או מיתוס: ' : 'עובדה או מיתוס: ') + c[0], o: [c[1] ? 'עובדה' : 'מיתוס'], why: c[2] });
+      say(isFact === null ? 'נגמר הזמן!' : (ok ? 'נכון! ' : 'לא בדיוק. ') + (c[1] ? 'זאת עובדה.' : 'זה מיתוס.'), ok ? 'wow' : 'sad');
+      $('#bf').disabled = $('#bm').disabled = true;
+      $('#after').innerHTML = `<div class="why"><b>${c[1] ? 'עובדה' : 'מיתוס'}:</b> ${esc(c[2])}</div><div class="foot"><button class="big" id="nx">הכרטיס הבא</button></div>`;
+      $('#nx').onclick = () => { i++; show(); };
+    };
+    $('#bf').onclick = () => answer(true); $('#bm').onclick = () => answer(false);
+    sc.onpointerdown = e => { x0 = e.clientX; try { sc.setPointerCapture(e.pointerId); } catch(_) {} sc.style.transition = 'none'; };
+    sc.onpointermove = e => { if (x0 === null) return; dx = e.clientX - x0; sc.style.transform = `translateX(${dx}px) rotate(${dx / 20}deg)`; };
+    sc.onpointerup = () => { sc.style.transition = ''; if (Math.abs(dx) > 90) answer(dx > 0); else sc.style.transform = ''; x0 = null; dx = 0; };
+    document.onkeydown = e => { if (e.key === 'ArrowRight') answer(true); if (e.key === 'ArrowLeft') answer(false); };
+    if (T) { const tk = () => { if (locked) return; const l = Math.ceil(T - (performance.now() - t0) / 1000), el = $('#sw'); if (!el) return; el.textContent = Math.max(0, l); if (l <= 0) return answer(null); setTimeout(tk, 200); }; tk(); }
+  });
+  show();
+}
+
+/* ---------- order game: levels of organization ---------- */
+function orderGame(sid, done){
+  const want = LEVELS.slice(), btns = shuffle(LEVELS); let k = 0;
+  stage.innerHTML = `<div class="kicker">רמות הארגון של הגוף</div><p class="q">סדרי מהקטן לגדול: הקישי על הרמות לפי הסדר.</p>
+    <div class="ladder" id="lad">${want.map((_, i) => `<div class="rung" id="rg${i}"><span>${i + 1}</span><b></b></div>`).join('')}</div>
+    <div class="items">${btns.map(b => `<button class="chip" data-t="${esc(b)}">${esc(b)}</button>`).join('')}</div>`;
+  say('מהמולקולה ועד האדם השלם. מה הכי קטן?', 'think');
+  stage.querySelectorAll('.chip').forEach(b => b.onclick = () => {
+    if (b.dataset.t === want[k]) {
+      const r = $('#rg' + k); r.classList.add('on'); r.querySelector('b').textContent = want[k]; b.remove();
+      award(true, sid, r); k++;
+      if (k === want.length) { say('מושלם! מולקולות, תא, רקמה, איבר, מערכת ואורגניזם.', 'wow'); setTimeout(done, 900); }
+    } else {
+      b.classList.add('no'); setTimeout(() => b.classList.remove('no'), 400);
+      award(false, sid, null, 0, { q: 'מה סדר רמות הארגון מהקטן לגדול?', o: [LEVELS.join(' ← ')], why: 'כימית (מולקולות) → תא → רקמה → איבר → מערכת → אורגניזם.' });
+      say('לא זה. מה הכי קטן מבין מה שנשאר?', 'sad');
+      if (waterPending) waterCheck(() => {});
+    }
+  });
+}
+
+/* ---------- skeleton tapping ---------- */
+function skelSvg(){
+  const L = (x1, y1, x2, y2, w) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width="${w}"/><line x1="${300 - x1}" y1="${y1}" x2="${300 - x2}" y2="${y2}" stroke-width="${w}"/>`;
+  let ribs = ''; for (let i = 0; i < 7; i++) { const y = 150 + i * 13, w = 44 - Math.abs(i - 2) * 3; ribs += `<path d="M150 ${y} Q${150 - w} ${y - 4} ${150 - w + 4} ${y + 12}" fill="none" stroke-width="5"/><path d="M150 ${y} Q${150 + w} ${y - 4} ${150 + w - 4} ${y + 12}" fill="none" stroke-width="5"/>`; }
+  let spine = ''; for (let y = 108; y < 300; y += 12) spine += `<rect x="144" y="${y}" width="12" height="9" rx="3"/>`;
+  return `<g class="bones" stroke="var(--ink)" fill="#f4e9df" stroke-linecap="round">
+    ${spine}
+    <ellipse cx="150" cy="48" rx="30" ry="36"/><path d="M128 84 Q150 108 172 84 L168 98 Q150 112 132 98Z"/>
+    <circle cx="139" cy="46" r="7" fill="var(--ink)"/><circle cx="161" cy="46" r="7" fill="var(--ink)"/>
+    ${L(150, 122, 96, 130, 7)}
+    <rect x="143" y="140" width="14" height="78" rx="6"/>
+    <g stroke="var(--ink)">${ribs}</g>
+    ${L(92, 138, 74, 262, 11)}${L(72, 268, 58, 338, 6)}${L(80, 268, 66, 338, 6)}
+    <ellipse cx="58" cy="352" rx="11" ry="9"/><ellipse cx="242" cy="352" rx="11" ry="9"/>
+    ${L(52, 362, 46, 398, 3)}${L(58, 362, 56, 404, 3)}${L(64, 362, 66, 400, 3)}
+    <path d="M150 300 Q104 284 98 318 Q104 346 128 350 L150 336 L172 350 Q196 346 202 318 Q196 284 150 300Z"/>
+    <path d="M140 304 L160 304 L150 342Z" fill="#e8d6c6"/>
+    ${L(128, 352, 122, 448, 12)}
+    <circle cx="124" cy="458" r="9"/><circle cx="176" cy="458" r="9"/>
+    ${L(122, 472, 126, 562, 9)}${L(134, 474, 136, 560, 4)}
+    <ellipse cx="128" cy="578" rx="14" ry="8"/><ellipse cx="172" cy="578" rx="14" ry="8"/>
+    ${L(118, 584, 108, 596, 3)}${L(124, 586, 118, 598, 3)}
+  </g>`;
+}
+function skeleton(sid, done){
+  const rounds = shuffle(BONES).slice(0, S.diff === 0 ? 6 : 8); let r = 0;
+  const play = () => waterCheck(() => {
+    if (r >= rounds.length) return done();
+    const T = rounds[r];
+    stage.innerHTML = `<div class="kicker">השלד · ${r + 1} מתוך ${rounds.length}</div><p class="q">הקישי על: <b style="color:var(--coral)">${esc(T[0])}</b> <span style="color:var(--mut);font-size:16px">(${esc(T[1])})</span></p>
+      <div class="skel"><svg viewBox="0 0 300 610" id="sk">${skelSvg()}${BONES.map((b, i) => `<circle class="hot" data-i="${i}" cx="${b[2]}" cy="${b[3]}" r="${b[4] + 6}"/>`).join('')}<g id="lbl"></g></svg></div><div id="after"></div>`;
+    say('איפה זה בגוף? הקישי על המקום הנכון בשלד.', 'think');
+    let locked = false;
+    const label = (b, col) => `<g><circle cx="${b[2]}" cy="${b[3]}" r="${b[4] + 4}" fill="none" stroke="${col}" stroke-width="4"/><rect x="${b[2] + b[4] + 6}" y="${b[3] - 13}" width="${b[0].length * 9 + 16}" height="26" rx="8" fill="${col}"/><text x="${b[2] + b[4] + 14 + b[0].length * 9}" y="${b[3] + 5}" fill="#fff" font-size="14" font-weight="700" text-anchor="end" font-family="Rubik">${esc(b[0])}</text></g>`;
+    stage.querySelectorAll('.hot').forEach(h => h.addEventListener('click', () => {
+      if (locked) return; locked = true;
+      const b = BONES[+h.dataset.i], ok = b === T;
+      $('#lbl').innerHTML = (ok ? '' : label(b, 'var(--bad)')) + label(T, 'var(--ok)');
+      award(ok, sid, $('#after'), 0, ok ? null : { q: 'איפה נמצאת/ות ' + T[0] + ' (' + T[1] + ')?', o: [T[0]], why: T[0] + ' = ' + T[1] });
+      say(ok ? pick(PRAISE) : 'זו ' + b[0] + '. ה' + T[0] + ' מסומנת בירוק.', ok ? 'wow' : 'sad');
+      $('#after').innerHTML = `<div class="foot"><button class="big" id="nx">${r + 1 < rounds.length ? 'לעצם הבאה' : 'המשך'}</button></div>`;
+      $('#nx').onclick = () => { r++; play(); };
+    }));
+  });
+  play();
+}
+
+/* ---------- PRO workout builder ---------- */
+function builder(sid, done){
+  const list = shuffle(PROS).slice(0, S.diff === 0 ? 2 : 3); let ci = 0, allGreat = true;
+  const one = () => waterCheck(() => {
+    if (ci >= list.length) { if (allGreat) badge('planner'); return done(); }
+    const C = list[ci], P = { ex: [], load: null, sets: null, freq: null, prog: null, checks: new Set() };
+    const byId = id => EXL.find(e => e.id === id);
+    const render = () => {
+      const cov = new Set(P.ex.flatMap(id => byId(id).c));
+      const ready = P.ex.length >= 4 && P.load !== null && P.sets !== null && P.freq !== null && P.prog !== null;
+      stage.innerHTML = `<div class="kicker">תוכנית אימון מקצועית · מתאמנת ${ci + 1} מתוך ${list.length}</div>
+        <div class="client"><div class="av">${esc(C.n[0])}</div><div><h3 style="font-size:24px">${esc(C.n)}, ${C.a}</h3><div>${esc(C.lvl)} · מטרה: <b>${esc(C.g)}</b></div><div style="font-size:14px;margin-top:2px">${esc(C.story)}</div></div></div>
+        ${S.diff === 0 ? `<p class="lead" style="margin:0 0 10px">רמז של נועה: כדאי לכסות ${C.need.map(c => esc(CATN[c])).join(', ')}.</p>` : ''}
+        <div class="bgrid">
+          <section><h3 class="bh">1. בחרי 4–7 תרגילים</h3><div class="lib">${EXL.map(e => `<button class="exc${P.ex.includes(e.id) ? ' on' : ''}" data-id="${e.id}"><b>${esc(e.n)}</b><span>${esc(e.m.join(' · '))}</span></button>`).join('')}</div></section>
+          <section><h3 class="bh">2. סדר האימון</h3>
+            ${P.ex.length ? `<ol class="seq">${P.ex.map((id, i) => `<li><span>${esc(byId(id).n)}</span><button class="mini" data-up="${i}" aria-label="למעלה">▲</button><button class="mini" data-dn="${i}" aria-label="למטה">▼</button><button class="mini" data-rm="${i}" aria-label="הסרה">✕</button></li>`).join('')}</ol>` : '<p class="lead">עוד לא נבחרו תרגילים.</p>'}
+            <div class="cov">${Object.keys(CATN).map(c => `<span class="${cov.has(c) ? 'on' : ''}">${esc(CATN[c])}</span>`).join('')}</div>
+          </section>
+        </div>
+        <h3 class="bh">3. מרשם</h3>
+        ${[['עומס (מטבלת RM)', LOADS, 'load'], ['סטים לתרגיל', SETS, 'sets'], ['תדירות שבועית', FREQ, 'freq'], ['התקדמות', PROG, 'prog']].map(([t, arr, key]) => `<div class="pgrp"><b>${t}</b><div class="seg">${arr.map((o, i) => `<button class="${P[key] === i ? 'on' : ''}" data-k="${key}" data-v="${i}">${esc(o)}</button>`).join('')}</div></div>`).join('')}
+        <h3 class="bh">4. בטיחות וחוק – מה חובה לפני שמתחילים?</h3>
+        <div class="seg multi">${CHECKS.map((c, i) => `<button class="${P.checks.has(i) ? 'on' : ''}" data-c="${i}">${esc(c)}</button>`).join('')}</div>
+        <div class="foot"><button class="big" id="sub" ${ready ? '' : 'disabled'}>הגשת התוכנית לנועה</button><span style="color:var(--mut);margin-inline-start:10px">${ready ? '' : 'צריך לפחות 4 תרגילים ולבחור את כל המרשם'}</span></div>`;
+      stage.querySelectorAll('.exc').forEach(b => b.onclick = () => { const id = b.dataset.id, i = P.ex.indexOf(id); if (i >= 0) P.ex.splice(i, 1); else if (P.ex.length < 7) P.ex.push(id); else say('מקסימום 7 תרגילים באימון.', 'think'); render(); });
+      stage.querySelectorAll('[data-up]').forEach(b => b.onclick = () => { const i = +b.dataset.up; if (i > 0) [P.ex[i - 1], P.ex[i]] = [P.ex[i], P.ex[i - 1]]; render(); });
+      stage.querySelectorAll('[data-dn]').forEach(b => b.onclick = () => { const i = +b.dataset.dn; if (i < P.ex.length - 1) [P.ex[i + 1], P.ex[i]] = [P.ex[i], P.ex[i + 1]]; render(); });
+      stage.querySelectorAll('[data-rm]').forEach(b => b.onclick = () => { P.ex.splice(+b.dataset.rm, 1); render(); });
+      stage.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { P[b.dataset.k] = +b.dataset.v; render(); });
+      stage.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { const i = +b.dataset.c; P.checks.has(i) ? P.checks.delete(i) : P.checks.add(i); render(); });
+      const sb = $('#sub'); if (sb) sb.onclick = () => grade(C, P);
+    };
+    say(`${C.n} מחכה לתוכנית שלך. תבני אימון שלם: תרגילים, סדר, מרשם ובטיחות.`, 'happy');
+    render();
+  });
+  const grade = (C, P) => {
+    const ex = P.ex.map(id => EXL.find(e => e.id === id)), cov = new Set(ex.flatMap(e => e.c)), rows = [];
+    // 1 coverage 30
+    const miss = C.need.filter(c => !cov.has(c));
+    rows.push(['כיסוי לפי המטרה', 30, Math.round(30 * (C.need.length - miss.length) / C.need.length), miss.length ? 'חסר: ' + miss.map(c => CATN[c]).join(', ') : 'כל מה שהמטרה דורשת מכוסה.']);
+    // 2 special needs 20
+    const reqs = []; const muscles = ex.flatMap(e => e.m);
+    (C.mus || []).forEach(([ms, min, lab]) => { const got = new Set(muscles.filter(m => ms.includes(m))).size; reqs.push([got >= min, lab]); });
+    if (C.must) reqs.push([C.must[0].every(id => P.ex.includes(id)), C.must[1]]);
+    let sp = reqs.length ? Math.round(20 * reqs.filter(x => x[0]).length / reqs.length) : 20, spNote = reqs.map(([ok, l]) => (ok ? 'יש: ' : 'חסר: ') + l).join(' · ') || 'אין דרישה מיוחדת.';
+    if (C.avoid && C.avoid[0].some(id => P.ex.includes(id))) { sp = Math.max(0, sp - 12); spNote += ' · ' + C.avoid[1]; }
+    rows.push(['התאמה אישית', 20, sp, spNote]);
+    // 3 balance 10
+    const hasPush = cov.has('push'), hasPull = cov.has('pull'); let bal = 10, balNote = 'איזון טוב בין אגוניסט לאנטגוניסט.';
+    if (C.n !== 'דנה' && hasPush !== hasPull) { bal = 0; balNote = hasPush ? 'יש דחיפה בלי משיכה – חוסר איזון שעלול לעגל כתפיים.' : 'יש משיכה בלי דחיפה – חוסר איזון.'; }
+    if (C.n === 'דנה' && hasPush && !hasPull) { bal = 0; balNote = 'לכתפיים מעוגלות צריך יותר משיכה מדחיפה.'; }
+    rows.push(['איזון שרירים', 10, bal, balNote]);
+    // 4 order 10
+    const str = ex.filter(e => !e.cardio && !e.stretch); let firstIso = str.findIndex(e => !e.multi), lastMulti = -1; str.forEach((e, i) => { if (e.multi) lastMulti = i; });
+    let ord = 0, ordNote = [];
+    if (firstIso === -1 || lastMulti < firstIso) { ord += 5; ordNote.push('תרגילים רב-מפרקיים לפני תרגילי בידוד – מצוין.'); } else ordNote.push('עדיף רב-מפרקיים גדולים (סקוואט, חתירה) לפני בידוד, כשהשרירים רעננים.');
+    const lastNonStretch = ex.reduce((a, e, i) => e.stretch ? a : i, -1), firstStretch = ex.findIndex(e => e.stretch);
+    if (firstStretch === -1 || firstStretch > lastNonStretch) { ord += 5; if (firstStretch !== -1) ordNote.push('מתיחות בסוף – טוב.'); } else ordNote.push('מתיחות כדאי לשים בסוף האימון.');
+    rows.push(['סדר התרגילים', 10, ord, ordNote.join(' ')]);
+    // 5 prescription 20
+    let pr = 0, pn = [];
+    if (C.load.includes(P.load)) { pr += 5; } else pn.push('העומס לא מתאים: ' + C.load.map(i => LOADS[i]).join(' / '));
+    if (C.sets.includes(P.sets)) pr += 5; else pn.push('מספר סטים לא מתאים: ' + C.sets.map(i => SETS[i]).join(' / '));
+    if (C.freq.includes(P.freq)) pr += 5; else pn.push('תדירות מומלצת: ' + FREQ[C.freq[0]] + ' (התאוששות ופיצוי יסף)');
+    if (P.prog === 0) pr += 5; else pn.push('התקדמות צריכה להיות הדרגתית – עומס יסף בהדרגה.');
+    rows.push(['מרשם', 20, pr, pn.join(' · ') || 'עומס, סטים, תדירות והתקדמות – בול.']);
+    // 6 safety 10
+    const heavyFree = ex.some(e => e.free && e.multi) && P.load !== null && P.load <= 2;
+    const need = new Set([0, 1]); if (C.minor) { need.add(2); need.add(3); } if (heavyFree) need.add(4);
+    const errs = [...need].filter(i => !P.checks.has(i)).length + [...P.checks].filter(i => !need.has(i)).length;
+    rows.push(['בטיחות וחוק', 10, Math.max(0, 10 - errs * 4), errs ? 'הנדרש כאן: ' + [...need].map(i => CHECKS[i]).join(', ') + '.' : 'כל הבדיקות הנכונות סומנו.']);
+    const total = rows.reduce((a, r) => a + r[2], 0);
+    rows.forEach(r => award(r[2] === r[1], sid, null, 0, r[2] === r[1] ? null : { q: `תוכנית ל${C.n} (${C.g}) – ${r[0]}`, o: [r[3]], why: r[3] }));
+    S.score += Math.round(total * 4 * D().mult); hud();
+    if (total < 90) allGreat = false;
+    if (total >= 70) { confetti(); sfx.win(); }
+    const circ = 2 * Math.PI * 52;
+    stage.innerHTML = `<div class="kicker">הדוח של נועה · ${esc(C.n)}</div>
+      <div class="report"><div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--line)" stroke-width="12"/><circle cx="60" cy="60" r="52" fill="none" stroke="${total >= 70 ? 'var(--ok)' : 'var(--coral)'}" stroke-width="12" stroke-linecap="round" stroke-dasharray="${circ * total / 100} ${circ}" transform="rotate(-90 60 60)"/><text x="60" y="68" text-anchor="middle" font-size="30" font-family="Secular One" fill="var(--ink)">${total}</text></svg><b>${total >= 90 ? 'תוכנית של מאמנת על!' : total >= 70 ? 'תוכנית טובה' : 'צריך לשפר'}</b></div>
+      <div class="crit">${rows.map(r => `<div class="cr"><div class="row" style="justify-content:space-between"><b>${esc(r[0])}</b><span>${r[2]}/${r[1]}</span></div><div class="bar"><i style="width:${r[2] / r[1] * 100}%;background:${r[2] === r[1] ? 'var(--ok)' : 'var(--coral)'}"></i></div><small>${esc(r[3])}</small></div>`).join('')}</div></div>
+      <div class="card-plan"><b>כרטיס האימון של ${esc(C.n)}</b><ol>${ex.map(e => `<li>${esc(e.n)}${e.cardio ? ' – 20–30 דק׳' : e.stretch ? ' – 30 שנ׳ × 2' : ` – ${esc(SETS[P.sets])} · ${esc(LOADS[P.load])}`}</li>`).join('')}</ol><div>${esc(FREQ[P.freq])} · התקדמות ${esc(PROG[P.prog].split(' –')[0])}</div></div>
+      <div class="foot"><button class="big" id="nx">${ci + 1 < list.length ? 'למתאמנת הבאה' : 'סיום'}</button></div>`;
+    say(total >= 90 ? `וואו. ${C.n} קיבלה תוכנית מקצועית לגמרי.` : total >= 70 ? 'תוכנית טובה! תסתכלי על ההערות לשיפור.' : 'יש פה בסיס. קראי את ההערות – ככה בונים תוכנית.', total >= 70 ? 'wow' : 'think');
+    $('#nx').onclick = () => { ci++; one(); };
+  };
+  one();
+}
+
+/* ---------- shift simulation ---------- */
+function shift(sid, done){
+  const DUR = 75, rooms = ['מתחם אירובי','מכונות התנגדות','משקולות חופשיות','בטן ומתיחות','קבלה'];
+  let deck = shuffle(INCIDENTS), active = {}, handled = 0, missed = 0, alive = false, busy = false, t0 = 0, nextSpawn = 0, last = 0;
+  stage.innerHTML = `<div class="qhead"><span>המשמרת שלך · טפלי בכל אירוע לפני שהוא נעלם</span><span class="clock" id="clk">${DUR}</span></div>
+    <div class="map">${[0,1,2,3].map(z => `<div class="room" data-z="${z}"><h3>${rooms[z]}</h3></div>`).join('')}<div class="room rec" data-z="4"><h3>${rooms[4]}</h3></div></div>
+    <div id="dec"></div><div class="row" id="pre"><button class="big" id="startShift">מתחילה משמרת</button><span style="color:var(--mut)">טופלו: <b id="hd">0</b> · פוספסו: <b id="ms">0</b></span></div>`;
+  say('המשמרת שלך! אירועים יקפצו בחדרים – לחצי עליהם והחליטי מה עושים.', 'happy');
+  const spawn = () => {
+    const free = [0,1,2,3,4].filter(z => !active[z] && deck.some(x => x[0] === z));
+    if (!free.length) return;
+    const z = pick(free), di = deck.findIndex(x => x[0] === z), inc = deck.splice(di, 1)[0];
+    active[z] = { inc, born: performance.now() };
+    const room = stage.querySelector(`.room[data-z="${z}"]`);
+    room.insertAdjacentHTML('beforeend', `<button class="inc" data-z="${z}">${esc(inc[1])}<i></i></button>`);
+    room.querySelector('.inc').onclick = () => openInc(z);
+    sfx.alarm();
+  };
+  const removeInc = z => { const b = stage.querySelector(`.inc[data-z="${z}"]`); if (b) b.remove(); delete active[z]; };
+  const openInc = z => {
+    if (busy || !active[z]) return; busy = true;
+    const inc = active[z].inc;
+    $('#dec').innerHTML = `<div class="decide"><p class="q" style="margin-bottom:8px">${esc(inc[1])}</p><div class="opts">${shuffle(inc[2].map((t, j) => ({ t, j }))).map(o => `<button class="opt" data-j="${o.j}">${esc(o.t)}</button>`).join('')}</div></div>`;
+    $('#dec').querySelectorAll('.opt').forEach(b => b.onclick = () => {
+      const ok = b.dataset.j === '0';
+      award(ok, sid, b, 30, ok ? null : { q: 'במשמרת: ' + inc[1] + '. מה עושים?', o: [inc[2][0]], why: inc[3] });
+      say((ok ? 'טופל! ' : 'לא נכון. ') + inc[3], ok ? 'wow' : 'sad');
+      removeInc(z); handled++; $('#hd').textContent = handled; $('#dec').innerHTML = ''; busy = false;
+      if (waterPending) { alive = false; waterCheck(() => { alive = true; last = performance.now(); requestAnimationFrame(run); }); }
+    });
+  };
+  const run = now => {
+    if (!alive) return;
+    const dt = (now - last) / 1000; last = now; t0 += dt;
+    const left = Math.ceil(DUR - t0); $('#clk').textContent = Math.max(0, left);
+    if (!busy) {
+      nextSpawn -= dt; if (nextSpawn <= 0) { spawn(); nextSpawn = D().spawn; }
+      for (const z in active) {
+        const age = (now - active[z].born) / 1000, b = stage.querySelector(`.inc[data-z="${z}"] i`);
+        if (b) b.style.transform = `scaleX(${Math.max(0, 1 - age / D().life)})`;
+        if (age > D().life) { const inc = active[z].inc; award(false, sid, null, 0, { q: 'במשמרת: ' + inc[1] + '. מה עושים?', o: [inc[2][0]], why: inc[3] }); removeInc(z); missed++; $('#ms').textContent = missed; say('אירוע התפספס! צריך להיות ערניות.', 'sad'); if (waterPending) { alive = false; return waterCheck(() => { alive = true; last = performance.now(); requestAnimationFrame(run); }); } }
+      }
+    } else { for (const z in active) active[z].born += dt * 1000; }
+    if (t0 >= DUR || (!deck.length && !Object.keys(active).length)) return end();
+    requestAnimationFrame(run);
+  };
+  const end = () => {
+    alive = false; Object.keys(active).forEach(z => { missed++; removeInc(z); }); $('#ms').textContent = missed;
+    if (!missed && handled >= 5) badge('shift');
+    $('#dec').innerHTML = `<div class="why"><b>המשמרת הסתיימה.</b> טיפלת ב-${handled} אירועים, פוספסו ${missed}.</div><div class="foot"><button class="big" id="nx">המשך</button></div>`;
+    say(missed ? 'משמרת עמוסה! בפעם הבאה מהר יותר.' : 'משמרת מושלמת! אף אירוע לא התפספס.', missed ? 'think' : 'wow');
+    $('#nx').onclick = done;
+  };
+  $('#startShift').onclick = () => { $('#startShift').remove(); alive = true; last = performance.now(); nextSpawn = .5; sfx.whistle(); requestAnimationFrame(run); };
+}
+
+/* ---------- stations ---------- */
+const STATIONS = [
+  { id: 'warm', g: 'מבוא', title: 'חימום – FITT, הגדרות ו-WHO', intro: 'שאלות מהירות נגד השעון. תשובה מהירה = בונוס, ו-5 ברצף = שייק חלבון!', run: d => quiz('warm', draw('warm', 5, ['who']), { time: 15, label: 'חימום' }, d) },
+  { id: 'comp', g: 'מבוא', title: 'מרכיבי הכושר', intro: 'התאמה נגד השעון, ואז חישובי כוח יחסי עם מספרים חדשים.', run: d => match('comp', () => quiz('comp', draw('comp', 3, ['rel', 'muscle']), { time: 25, label: 'מרכיבים' }, d)) },
+  { id: 'load', g: 'מבוא', title: 'עומסים וחזרות', intro: 'למוט! מחשבות חזרות לפי אחוז מה-1RM, מבצעות סט בקצב, ומחשבות 1RM.', run: d => reps('load', () => quiz('load', draw('load', 2, ['oneRM', 'oneRM']), { time: 30, label: 'עומסים' }, d)) },
+  { id: 'sport', g: 'עקרונות', title: 'עקרונות S.P.O.R.T', intro: 'זהי את העיקרון שכל מתאמנת מפספסת, ואז תזמני אימון בשיא פיצוי היסף.', run: d => quiz('sport', draw('sport', 6), { time: 20, label: 'עקרונות' }, () => supercomp('sport', d)) },
+  { id: 'gym', g: 'חדר הכושר', title: 'סידור חדר הכושר', intro: 'משאית ציוד הגיעה. סדרי כל פריט במתחם, ואז שאלות על הציוד והענף.', run: d => sorter('gym', () => quiz('gym', draw('gym', 4), { time: 18, label: 'חדר הכושר' }, d)) },
+  { id: 'anat', g: 'אנטומיה', title: 'מהתא ועד הגוף', intro: 'רמות הארגון, אברוני התא והרקמות: מסדרות, מתאימות ועונות.', run: d => orderGame('anat', () => match('anat', () => quiz('anat', draw('anat', 5), { time: 20, label: 'אנטומיה' }, d), pick([ORGANELLES, TISSUES]), 'הקישי על מונח, ואז על התפקיד שלו.')) },
+  { id: 'skel', g: 'אנטומיה', title: 'השלד והמפרקים', intro: 'מאתרות עצמות על השלד, מתאימות סוגי מפרקים, ועונות על עמוד השדרה והברך.', run: d => skeleton('skel', () => match('skel', () => quiz('skel', draw('skel', 4), { time: 18, label: 'שלד ומפרקים' }, d), JOINTS, 'התאימי כל סוג מפרק לדוגמה שלו.')) },
+  { id: 'move', g: 'אנטומיה', title: 'מישורים ותנועות', intro: 'מושגי מיקום, מישורי תנועה ו-APT/PPT. סבב מהיר – תחשבי כמו מדריכה שמסבירה תרגיל.', run: d => quiz('move', draw('move', 9), { time: 14, label: 'מישורים ותנועות' }, d) },
+  { id: 'musc', g: 'אנטומיה', title: 'השרירים בפעולה', intro: 'מי מטה את האגן קדימה ומי אחורה? אחר כך שריר ↔ פעולה, וסוגי כיווץ.', run: d => sorter('musc', () => match('musc', () => quiz('musc', draw('musc', 5), { time: 20, label: 'שרירים' }, d), MUSCLES, 'התאימי כל שריר לפעולה העיקרית שלו.'), [{ t: 'APT – הטיה קדמית', d: 'מגדילים לורדוזה' }, { t: 'PPT – הטיה אחורית', d: 'משטחים לורדוזה' }], PELVIS, 'לאיזה כיוון כל שריר מטה את האגן?', PELVIS.length) },
+  { id: 'build', g: 'מקצועי', title: 'תוכנית אימון מקצועית', intro: 'מתאמנות אמיתיות עם מטרות ומגבלות. בוחרות תרגילים, מסדרות, קובעות מרשם ובודקות בטיחות. נועה נותנת ציון מ-100.', run: d => builder('build', d) },
+  { id: 'myth', g: 'מקצועי', title: 'מיתוס או עובדה', intro: 'המתאמנת הספקנית בהפסקת המים. מיתוס או עובדה – ומהר!', run: d => swiper('myth', d) },
+  { id: 'law', g: 'מקצועי', title: 'המשמרת שלך', intro: 'את המדריכה במשמרת. אירועים קופצים בחדרים – טפלי בהם לפי החוק לפני שהם נעלמים.', run: d => shift('law', () => quiz('law', draw('law', 4, ['minors']), { time: 20, label: 'חוק' }, d)) },
+  { id: 'boss', g: 'סיום', title: 'סט האלופות', intro: 'שאלות קשות מכל החומר – כולל אנטומיה ושרירים – נגד השעון.', run: d => quiz('boss', shuffle(BANK.filter(q => q.lv === 3)).slice(0, 8).map(q => ({ ...q })).concat([GEN.oneRM(), GEN.muscle()]), { time: 18, label: 'סט האלופות' }, d) }
+];
+const BEST = store.get('noa-st', {});
+
+/* ---------- flow ---------- */
+function plan(){ $('#plan').innerHTML = (S.run || []).map((si, i) => `<i class="${i < S.pos ? 'done' : i === S.pos ? 'now' : ''}" title="${esc(STATIONS[si].title)}"></i>`).join(''); }
+function lobby(){
+  S.run = []; S.pos = -1; S.energy = 100; plan(); hud(); document.onkeydown = null;
+  const lb = store.get('noa-lb', []), last = store.get('noa-missed', []);
+  stage.innerHTML = `<div class="kicker">אימון ידע אינטראקטיבי · ${STATIONS.length} תחנות · כל החומר מ-6 המצגות</div>
+    <h2>אימון עם נועה: הדרך לתעודת מדריכה</h2>
+    <p class="lead">כל התחנות פתוחות: אפשר אימון מלא, אימון מהיר, או לבחור כל תחנה מהמפה. בכל משחק שאלות ומספרים אחרים.</p>
+    <div class="diffs">${DIFFS.map(d => `<button class="diff${d.id === S.diff ? ' sel' : ''}" data-d="${d.id}"><b>${esc(d.n)}</b><span>${esc(d.d)}</span><span>מכפיל ×${d.mult}</span></button>`).join('')}</div>
+    <div class="row"><input type="text" id="nm" placeholder="איך קוראים לך?" maxlength="20" value="${esc(store.get('noa-name', ''))}">
+      <button class="big" id="full">אימון מלא – ${STATIONS.length} תחנות</button><button class="ghost" id="quick">אימון מהיר – 5 תחנות</button>
+      ${last.length ? `<button class="ghost" id="rev">חזרה על ${last.length} טעויות</button>` : ''}</div>
+    <h3 style="font-size:24px;margin:18px 0 8px">מפת התחנות</h3>
+    <div class="stmap">${STATIONS.map((s, i) => { const b = BEST[s.id]; return `<button class="stc" data-i="${i}"><span class="num">${i + 1}</span><small>${esc(s.g)}</small><b>${esc(s.title)}</b><span class="bar"><i style="width:${b || 0}%"></i></span><small>${b !== undefined ? 'שיא: ' + b + '%' : 'עוד לא שוחקה'}</small></button>`; }).join('')}</div>
+    <div class="badges">${BADGES.map(b => `<span class="badge${earned.has(b[0]) ? '' : ' off'}" title="${esc(b[2])}">${badgeSvg(earned.has(b[0]))}${esc(b[1])}</span>`).join('')}</div>
+    ${lb.length ? `<h3 style="font-size:20px;margin:10px 0 4px">טבלת השיאים במכשיר הזה</h3><table class="lb">${lb.map((r, i) => `<tr><td>${i + 1}. ${esc(r.n || 'אנונימית')}</td><td>${esc(DIFFS[r.d] ? DIFFS[r.d].n : '')}</td><td>${esc(r.s)}</td></tr>`).join('')}</table>` : ''}
+    <p class="lead" style="font-size:14px;margin-top:12px">מקשים: 1–4 לתשובות, רווח להרמה, חצים בכרטיסים. "קול המאמנת" מפעיל דיבור בקול של המכשיר.</p>`;
+  say('היי! אני נועה. בחרי רמה, ואז אימון מלא, מהיר, או כל תחנה שבא לך מהמפה.', 'happy');
+  stage.querySelectorAll('.diff').forEach(b => b.onclick = () => { S.diff = +b.dataset.d; store.set('noa-diff', S.diff); stage.querySelectorAll('.diff').forEach(x => x.classList.toggle('sel', x === b)); });
+  const reset = () => { S.name = ($('#nm').value || '').trim(); store.set('noa-name', S.name); Object.assign(S, { score: 0, combo: 0, maxCombo: 0, res: {}, missed: [], energy: 100, hints: D().hints, boost: 0, flags: {} }); waterPending = false; hud(); };
+  const go = (run, mode) => { reset(); S.run = run; S.pos = -1; S.mode = mode; sfx.whistle(); nextStation(); };
+  $('#full').onclick = () => go(STATIONS.map((_, i) => i), 'full');
+  $('#quick').onclick = () => go(shuffle(STATIONS.map((_, i) => i).slice(0, -1)).slice(0, 4).sort((a, b) => a - b).concat([STATIONS.length - 1]), 'quick');
+  stage.querySelectorAll('.stc').forEach(b => b.onclick = () => go([+b.dataset.i], 'single'));
+  const rv = $('#rev'); if (rv) rv.onclick = () => { reset(); review(last); };
+}
+function review(list){
+  const qs = shuffle(list).slice(0, 15).map(m => m.o.length > 1 ? m : { ...m, o: [m.o[0], ...shuffle(distractors(m.o[0])).slice(0, 3)] });
+  S.run = []; S.pos = -1; plan();
+  stage.innerHTML = `<div class="kicker">אימון חיזוק</div><h2>חזרה על הטעויות</h2><p class="lead">${qs.length} שאלות שטעית בהן בפעם הקודמת. בלי שעון – רק להבין.</p><div class="foot"><button class="big" id="go">יאללה</button></div>`;
+  say('הכי משתפרים מהטעויות. בואי נחזק אותן.', 'happy');
+  $('#go').onclick = () => quiz('review', qs, { label: 'חיזוק' }, () => {
+    const r = S.res.review || { ok: 0, n: 0 };
+    store.set('noa-missed', S.missed);
+    stage.innerHTML = `<div class="kicker">סיום חיזוק</div><h2>${r.ok} מתוך ${r.n} נכון</h2><p class="lead">${S.missed.length ? 'נשארו ' + S.missed.length + ' שאלות לחיזוק בפעם הבאה.' : 'כל הטעויות תוקנו!'}</p><div class="foot"><button class="big" id="back">חזרה למפה</button></div>`;
+    if (r.ok === r.n) confetti();
+    $('#back').onclick = lobby;
+  });
+}
+function distractors(correct){
+  const all = BANK.flatMap(q => q.o).concat(INCIDENTS.flatMap(x => x[2])).filter(x => x !== correct && x.length > 2);
+  return shuffle(all).slice(0, 6);
+}
+function nextStation(){
+  waterCheck(() => {
+    S.pos++; plan(); document.onkeydown = null;
+    if (S.pos >= S.run.length) return S.mode === 'single' ? lobby() : results();
+    const st = STATIONS[S.run[S.pos]];
+    stage.innerHTML = `<div class="kicker">${S.mode === 'single' ? 'תחנה ' + (S.run[0] + 1) : (S.pos + 1) + ' מתוך ' + S.run.length} · ${esc(st.g)} · רמה: ${esc(D().n)}</div><h2>${esc(st.title)}</h2>
+      <p class="lead">${esc(st.intro)}</p><div class="foot"><button class="big" id="go">יאללה!</button><button class="ghost" id="map" style="margin-inline-start:8px">חזרה למפה</button></div>`;
+    say((S.pos === 0 && S.name ? S.name + ', ' : '') + st.intro, 'happy');
+    $('#go').focus();
+    $('#go').onclick = () => { sfx.whistle(); st.run(stationDone); };
+    $('#map').onclick = lobby;
+  });
+}
+function stationDone(){
+  document.onkeydown = null;
+  const si = S.run[S.pos], st = STATIONS[si], r = S.res[st.id] || { ok: 0, n: 0 };
+  const pct = r.n ? Math.round(r.ok / r.n * 100) : 100;
+  if (BEST[st.id] === undefined || pct > BEST[st.id]) { BEST[st.id] = pct; store.set('noa-st', BEST); }
+  if (r.n && r.ok === r.n) badge('clean');
+  if (pct >= 70) { confetti(); sfx.win(); }
+  const bonus = pct === 100 ? Math.round(250 * D().mult) : 0; S.score += bonus; hud();
+  const single = S.mode === 'single', nextIdx = (si + 1) % STATIONS.length;
+  stage.innerHTML = `<div class="kicker">התחנה הושלמה</div><h2>${esc(st.title)}</h2>
+    <p class="q">${r.ok} מתוך ${r.n} נכון (${pct}%)${bonus ? ` · בונוס תחנה נקייה +${bonus}` : ''} · ${S.score} נקודות</p>
+    <div class="st" style="max-width:420px"><div class="bar"><i style="width:${pct}%"></i></div></div>
+    <div class="foot row">${single ? `<button class="big" id="nxt">לתחנה הבאה: ${esc(STATIONS[nextIdx].title)}</button><button class="ghost" id="again">שוב את התחנה</button><button class="ghost" id="map">חזרה למפה</button>` : `<button class="big" id="go">${S.pos + 1 < S.run.length ? 'לתחנה הבאה' : 'לתוצאות'}</button><button class="ghost" id="map">חזרה למפה</button>`}</div>`;
+  say(pct >= 85 ? 'תחנה מושלמת! את מכונה!' : pct >= 60 ? 'עבודה טובה! שתייה, ולתחנה הבאה.' : 'עשית את זה! עוד סבב וזה יושב.', pct >= 60 ? 'wow' : 'happy');
+  if (single) {
+    store.set('noa-missed', S.missed.slice(0, 40));
+    $('#nxt').onclick = () => { S.run = [nextIdx]; S.pos = -1; S.res = {}; nextStation(); };
+    $('#again').onclick = () => { S.run = [si]; S.pos = -1; S.res = {}; nextStation(); };
+  } else $('#go').onclick = nextStation;
+  $('#map').onclick = lobby;
+}
+function results(){
+  const tot = Object.values(S.res).reduce((a, r) => ({ ok: a.ok + r.ok, n: a.n + r.n }), { ok: 0, n: 0 });
+  const pct = tot.n ? Math.round(tot.ok / tot.n * 100) : 0;
+  const rank = pct >= 90 ? 'מאמנת על' : pct >= 75 ? 'מדריכה מוסמכת' : pct >= 55 ? 'מדריכה בדרך' : 'מתאמנת מתחילה';
+  if (pct >= 90 && S.mode === 'full') badge('master'); if (S.diff === 2 && S.mode === 'full') badge('champ'); if (!S.flags.usedHint && D().hints) badge('nohint');
+  const lb = store.get('noa-lb', []); lb.push({ n: S.name, s: S.score, d: S.diff }); lb.sort((a, b) => b.s - a.s); const top = lb.slice(0, 5); store.set('noa-lb', top);
+  const isBest = top[0] && top[0].s === S.score;
+  store.set('noa-missed', S.missed.slice(0, 40));
+  const topics = [...new Set(S.missed.map(m => m.why))].slice(0, 6);
+  confetti(); setTimeout(confetti, 600); sfx.win();
+  stage.innerHTML = `<div class="cert"><div class="kicker">תעודת סיום אימון · ${S.mode === 'full' ? 'אימון מלא' : 'אימון מהיר'} · רמת ${esc(D().n)}</div>
+      <div class="disp">${esc(rank)}</div>
+      <p class="q" style="margin:6px 0 0">${S.name ? esc(S.name) + ' · ' : ''}${S.score} נקודות · ${pct}% דיוק · רצף שיא ${S.maxCombo}${isBest ? ' · שיא חדש!' : ''}</p></div>
+    <div class="stars">${S.run.map(si => { const s = STATIONS[si], r = S.res[s.id] || { ok: 0, n: 0 }, p = r.n ? Math.round(r.ok / r.n * 100) : 0; return `<div class="st"><b>${esc(s.title)}</b><div style="color:var(--mut);font-size:14px">${r.ok}/${r.n}</div><div class="bar"><i style="width:${p}%"></i></div></div>`; }).join('')}</div>
+    <div class="badges">${BADGES.filter(b => S.flags['b_' + b[0]]).map(b => `<span class="badge">${badgeSvg(true)}${esc(b[1])}</span>`).join('')}</div>
+    ${topics.length ? `<h3 style="font-size:22px;margin:8px 0">מה כדאי לחזק</h3><ul>${topics.map(m => `<li>${esc(m)}</li>`).join('')}</ul>` : '<p class="q">אין מה לחזק – הכול ישב בול!</p>'}
+    <div class="row" style="margin-top:12px"><button class="big" id="again">חזרה למפה</button>${S.missed.length ? '<button class="ghost" id="rev">חזרה על הטעויות עכשיו</button>' : ''}<button class="ghost" id="copy">העתקת התוצאה</button><span id="cp" style="color:var(--mut)"></span></div>`;
+  say(pct >= 75 ? 'כל הכבוד! סיימת כמו מקצוענית. גאה בך!' : 'סיימנו! עוד אימון אחד וזה יושב.', 'wow');
+  $('#again').onclick = lobby;
+  const rv = $('#rev'); if (rv) rv.onclick = () => { const m = S.missed.slice(); Object.assign(S, { score: 0, combo: 0, res: {}, missed: [], energy: 100, hints: 0 }); hud(); review(m); };
+  $('#copy').onclick = () => { try { navigator.clipboard.writeText(`סיימתי את האימון עם נועה ברמת ${D().n}: ${rank}, ${S.score} נקודות, ${pct}% דיוק.`).then(() => $('#cp').textContent = 'הועתק!', () => $('#cp').textContent = 'ההעתקה לא זמינה כאן'); } catch (e) { $('#cp').textContent = 'ההעתקה לא זמינה כאן'; } };
+}
+addEventListener('resize', () => { cv.width = innerWidth; cv.height = innerHeight; });
+lobby();
+
+}
+
+</script>
+</body>
+</html>
